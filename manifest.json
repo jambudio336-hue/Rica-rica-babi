@@ -1,0 +1,14 @@
+{
+  "name": "DarkK1pL4Y",
+  "short_name": "DarkK1pL4Y",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#060607",
+  "theme_color": "#0a0a0d",
+  "icons": [
+    { "src": "samsu.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "samsu.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "samsu.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
