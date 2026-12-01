@@ -1,12 +1,14 @@
 {
   "name": "DarkK1pL4Y",
   "short_name": "DarkK1pL4Y",
+  "description": "Asisten AI uncensored: OpenRouter free (BYOK) + mesin lokal offline khusus koding.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#060607",
   "theme_color": "#0a0a0d",
+  "categories": ["productivity", "developer", "utilities"],
   "icons": [
     { "src": "samsu.png", "sizes": "192x192", "type": "image/png" },
     { "src": "samsu.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
