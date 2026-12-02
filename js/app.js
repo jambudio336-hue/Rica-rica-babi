@@ -18,7 +18,7 @@ export function toast(t, ms = 2200) {
   el._t = setTimeout(() => el.classList.remove("on"), ms);
 }
 
-let atts = [], streaming = false;
+let atts = [], streaming = false, deviceTorchActive = false;
 
 /* ---------------- BOOT ---------------- */
 $("app").classList.add("on");
@@ -392,18 +392,29 @@ async function sheetDevice() {
     <button class="sheet-btn" id="dBat">🔋 Sisa baterai</button>
     <button class="sheet-btn" id="dWake">👁 Wake lock</button>
   </div>`;
-  $("dPerm").onclick = async () => { await dev.askPermissions(); toast("Izin diminta. Cek dialog browser."); };
-  $("dTorch").onclick = () => dev.torch(true).then(v => toast(v ? "Flash nyala" : "Gagal"));
-  $("dStrobe").onclick = () => dev.strobe();
-  $("dVib").onclick = () => dev.vib([300, 120, 300, 120, 500]);
+  $("dPerm").onclick = async () => {
+    const granted = await dev.askPermissions();
+    toast(granted.length ? "Permintaan izin selesai: " + granted.join(", ") : "Tidak ada izin yang berhasil diberikan.");
+  };
+  $("dTorch").onclick = async () => {
+    deviceTorchActive = !deviceTorchActive;
+    const ok = await dev.torch(deviceTorchActive);
+    if (!ok) deviceTorchActive = false;
+    toast(ok ? "Flash nyala" : "Flash mati / tidak tersedia");
+  };
+  $("dStrobe").onclick = () => { dev.strobe(); toast("Strobe dimulai; pastikan flash aman digunakan."); };
+  $("dVib").onclick = () => { if (navigator.vibrate) { dev.vib([300, 120, 300, 120, 500]); toast("Getar dijalankan."); } else toast("Getar tidak didukung browser/perangkat."); };
   $("dBat").onclick = async () => { const b = await dev.battery(); toast(b == null ? "Baterai tidak terbaca" : `Baterai: ${b}%`); };
-  $("dWake").onclick = () => { dev.wakeLock(); toast("Wake lock aktif."); };
-  $("dLoc").onclick = () => navigator.geolocation.getCurrentPosition(async p => {
+  $("dWake").onclick = () => dev.wakeLock();
+  $("dLoc").onclick = () => {
+    if (!navigator.geolocation) return toast("Geolocation tidak didukung browser.");
+    navigator.geolocation.getCurrentPosition(async p => {
     try {
       const t = await ft.prayer(p.coords.latitude, p.coords.longitude);
       sheetBody.insertAdjacentHTML("afterbegin", `<div class="kv"><b>SHOLAT</b><span>Subuh ${t.Fajr} · Dzuhur ${t.Dhuhr} · Ashar ${t.Asr} · Maghrib ${t.Maghrib} · Isya ${t.Isha}</span></div>`);
     } catch { toast("Gagal ambil jadwal."); }
-  }, () => toast("Lokasi ditolak."), { enableHighAccuracy: true });
+    }, () => toast("Lokasi ditolak atau izin lokasi belum diberikan."), { enableHighAccuracy: true });
+  };
 }
 
 function sheetTools() {
