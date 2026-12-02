@@ -1,4 +1,4 @@
-const V = "dk4-v3";
+const V = "dk4-v4";
 const SHELL = [
   "./", "./index.html", "./manifest.json", "./samsu.png", "./Mazkiplay.png",
   "./css/app.css",
