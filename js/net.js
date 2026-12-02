@@ -147,7 +147,7 @@ export async function autoRun(messages, onTok, onDone, onErr) {
   let last;
   for (const m of tries) {
     settings.model = m;
-    try { const r = await stream(messages, {}, onTok, onDone, onErr); settings.save?.(); return r; }
+    try { const r = await stream(messages, {}, onTok, onDone, onErr); saveSettings(); return r; }
     catch (e) { last = e; if (![402, 429, 404].includes(e.status)) break; setCool(m); }
   }
   throw last || new Error("Tidak ada model tersedia.");
