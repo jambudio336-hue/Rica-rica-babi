@@ -50,8 +50,14 @@ export function panel() {
   sh.isRoot().then(r => { $("cRoot").textContent = r ? "ADA" : "TIDAK"; })
     .catch(() => { $("cRoot").textContent = "?"; });
 
-  $("cPerm").onclick = async () => { await sh.requestAll(); toast("Izin diminta."); };
-  $("cAccBtn").onclick = () => sh.requestControl();
+  $("cPerm").onclick = async () => {
+    try { await sh.requestAll(); toast("Permintaan izin selesai. Periksa dialog dan pengaturan Android."); }
+    catch (e) { toast("Gagal meminta izin: " + e.message); }
+  };
+  $("cAccBtn").onclick = () => {
+    if (!sh.native) return toast("Layanan aksesibilitas hanya tersedia di APK native.");
+    sh.requestControl();
+  };
 
   $("cTorch").onclick = async () => {
     flash = !flash;
@@ -70,13 +76,21 @@ export function panel() {
     a.download = `shot-${Date.now()}.png`;
     a.click();
   };
-  $("cBg").onclick = async () => { const r = await sh.service(true); toast(r ? "Service latar diminta." : "Fitur ini memerlukan APK native yang mendukung service."); };
+  $("cBg").onclick = async () => {
+    if (!sh.native) return toast("Service latar belakang memerlukan APK native.");
+    try { await sh.service(true); toast("Permintaan service latar dikirim."); }
+    catch (e) { toast("Service gagal: " + e.message); }
+  };
 
-  $("gBack").onclick = () => sh.global_("back");
-  $("gHome").onclick = () => sh.global_("home");
-  $("gRec").onclick = () => sh.global_("recents");
-  $("gTap").onclick = () => sh.tap(innerWidth / 2, innerHeight / 2);
-  $("gScroll").onclick = () => sh.swipe(innerWidth / 2, innerHeight * 0.7, innerWidth / 2, innerHeight * 0.3, 240);
+  const nativeAction = async (label, action) => {
+    if (!sh.native) return toast(label + " memerlukan APK native dan layanan kontrol aktif.");
+    try { await action(); } catch (e) { toast(label + " gagal: " + e.message); }
+  };
+  $("gBack").onclick = () => nativeAction("Back", () => sh.global_("back"));
+  $("gHome").onclick = () => nativeAction("Home", () => sh.global_("home"));
+  $("gRec").onclick = () => nativeAction("Recents", () => sh.global_("recents"));
+  $("gTap").onclick = () => nativeAction("Tap", () => sh.tap(innerWidth / 2, innerHeight / 2));
+  $("gScroll").onclick = () => nativeAction("Scroll", () => sh.swipe(innerWidth / 2, innerHeight * 0.7, innerWidth / 2, innerHeight * 0.3, 240));
 
   $("cRun").onclick = async () => {
     const cmd = $("cCmd").value.trim();
