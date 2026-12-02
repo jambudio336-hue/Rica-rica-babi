@@ -8,6 +8,7 @@ import * as ft from "./features.js";
 import * as gate from "./gate.js";
 import { LOCALS, load as loadLocal, loaded as localLoaded, unload as unloadLocal, del as delLocal } from "./local.js";
 import { open as openAgent, close as closeAgent } from "./agent.js";
+import { panel as controlPanel } from "./control.js";
 
 const $ = id => document.getElementById(id);
 export function toast(t, ms = 2200) {
@@ -170,7 +171,6 @@ async function send() {
   streaming = true;
   $("sendBtn").hidden = true; $("stopBtn").hidden = false;
 
-  const sys = S.buildSys ? "" : "";
   const system = (await import("./config.js")).sysPrompt({
     canvas: S.settings.canvas, deep: S.settings.deep, news: S.settings.web, memory: S.memory
   });
@@ -271,7 +271,6 @@ $("setBtn").addEventListener("click", () => openSheet("settings"));
 $("openKey").addEventListener("click", () => openSheet("key"));
 $("openMem").addEventListener("click", () => openSheet("memory"));
 $("openDevice").addEventListener("click", () => openSheet("device"));
-import { panel as controlPanel } from "./control.js";
 $("openControl").addEventListener("click", () => openSheet("control"));
 // di dalam openSheet():
 if (kind === "control") { sheet.classList.add("on"); return controlPanel(); }
@@ -290,6 +289,7 @@ function openSheet(kind) {
   if (kind === "device") return sheetDevice();
   if (kind === "tools") return sheetTools();
   if (kind === "models") return sheetModels();
+  if (kind === "control") return controlPanel();
 }
 
 function sheetSettings() {
