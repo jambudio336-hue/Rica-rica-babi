@@ -1,0 +1,13 @@
+{
+  "appId": "ai.darkk1p4y.app",
+  "appName": "DarkK1pL4Y",
+  "webDir": ".",
+  "bundledWebRuntime": false,
+  "android": {
+    "allowMixedContent": true,
+    "captureInput": true,
+    "webContentsDebuggingEnabled": true
+  },
+  "server": { "androidScheme": "https", "cleartext": true },
+  "plugins": { "SplashScreen": { "launchAutoHide": false, "backgroundColor": "#07060a" } }
+}
