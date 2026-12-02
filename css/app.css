@@ -258,3 +258,15 @@ button{background:none;border:0;cursor:pointer}
   .ico{width:34px;height:34px;font-size:15px}
   .bubble{font-size:13.4px;max-width:92%}
 }
+
+/* ---------- TOUCH / KEYBOARD ACCESSIBILITY ---------- */
+button{touch-action:manipulation}
+button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible{
+  outline:2px solid var(--red3);outline-offset:2px
+}
+@media(pointer:coarse){
+  .ico{min-width:40px;min-height:40px}
+  .chip{min-height:36px}
+  .side-btn,.side-new,.sheet-btn{min-height:42px}
+  .att-i button{min-width:24px;min-height:24px}
+}
