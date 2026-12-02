@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+  <string name="app_name">DarkK1pL4Y</string>
+  <string name="title_activity_main">DarkK1pL4Y</string>
+  <string name="package_name">ai.darkk1p4y.app</string>
+  <string name="custom_url_scheme">ai.darkk1p4y.app</string>
+  <string name="acc_label">Kontrol Agen Kiplay</string>
+  <string name="acc_desc">Memberi DarkK1pL4Y kemampuan menekan tombol, menggulir, mengetik, dan membaca layar atas perintah lo.</string>
+</resources>
