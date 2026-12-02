@@ -1,6 +1,6 @@
 import { toast } from "./app.js";
 
-let torchStream = null, torchOn = false;
+let torchStream = null, torchOn = false, wakeLockSentinel = null;
 
 export async function info() {
   const d = {
@@ -85,6 +85,25 @@ export async function battery() {
   try { const b = await navigator.getBattery?.(); return b ? Math.round(b.level * 100) : null; } catch { return null; }
 }
 
-export function wakeLock() {
-  navigator.wakeLock?.request("screen").catch(() => {});
+export async function wakeLock() {
+  if (wakeLockSentinel) {
+    try { await wakeLockSentinel.release(); } catch {}
+    wakeLockSentinel = null;
+    toast("Wake lock dimatikan.");
+    return false;
+  }
+  if (!navigator.wakeLock?.request) {
+    toast("Wake lock tidak didukung browser/perangkat.");
+    return false;
+  }
+  try {
+    wakeLockSentinel = await navigator.wakeLock.request("screen");
+    wakeLockSentinel.addEventListener("release", () => { wakeLockSentinel = null; }, { once: true });
+    toast("Wake lock aktif.");
+    return true;
+  } catch {
+    wakeLockSentinel = null;
+    toast("Wake lock ditolak atau tidak tersedia.");
+    return false;
+  }
 }
