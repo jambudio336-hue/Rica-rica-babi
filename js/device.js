@@ -31,15 +31,21 @@ export async function info() {
 
 export async function askPermissions() {
   const out = [];
+  if ("Notification" in window) {
+    try { out.push("notifications:" + await Notification.requestPermission()); } catch {}
+  }
   try {
-    if (navigator.permissions) {
-      for (const n of ["geolocation", "notifications", "camera", "microphone", "clipboard-read"]) {
-        try { await navigator.permissions.query({ name: n }); out.push(n); } catch {}
-      }
-    }
-    await navigator.storage?.persist?.();
-    if ("Notification" in window) await Notification.requestPermission();
+    await navigator.mediaDevices?.getUserMedia?.({ video: true, audio: true })
+      .then(s => { s.getTracks().forEach(t => t.stop()); out.push("camera+microphone"); });
   } catch {}
+  try {
+    await new Promise((resolve, reject) => {
+      if (!navigator.geolocation) return reject(new Error("unsupported"));
+      navigator.geolocation.getCurrentPosition(resolve, reject, { timeout: 8000 });
+    });
+    out.push("geolocation");
+  } catch {}
+  try { if (await navigator.storage?.persist?.()) out.push("persistent-storage"); } catch {}
   return out;
 }
 
