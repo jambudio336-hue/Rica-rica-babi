@@ -62,6 +62,7 @@ export function panel() {
   $("cTorch").onclick = async () => {
     flash = !flash;
     const ok = await sh.torch(flash);
+    if (!ok) flash = false;
     toast(ok ? "Flash nyala" : "Flash mati / tidak tersedia");
   };
   $("cStrobe").onclick = async () => {
