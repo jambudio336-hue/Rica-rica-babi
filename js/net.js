@@ -1,5 +1,5 @@
 import { PROVIDERS, UNFILTERED_SAMPLING, sysPrompt, FALLBACK_MODELS } from "./config.js";
-import { settings, keys, memory, read, write, LS } from "./store.js";
+import { settings, keys, memory, read, write, LS, saveSettings } from "./store.js";
 
 const FREE_CACHE = LS.models;
 let abortCtl = null;
@@ -147,7 +147,7 @@ export async function autoRun(messages, onTok, onDone, onErr) {
   let last;
   for (const m of tries) {
     settings.model = m;
-    try { return await stream(messages, {}, onTok, onDone, onErr); }
+    try { const r = await stream(messages, {}, onTok, onDone, onErr); settings.save?.(); return r; }
     catch (e) { last = e; if (![402, 429, 404].includes(e.status)) break; setCool(m); }
   }
   throw last || new Error("Tidak ada model tersedia.");
