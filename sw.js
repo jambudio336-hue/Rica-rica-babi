@@ -1,25 +1,48 @@
-const C = "dk-v3";
-const SHELL = ["./", "./index.html", "./manifest.json", "./samsu.png"];
+const V = "dk4-v1";
+const SHELL = [
+  "./", "./index.html", "./manifest.json", "./samsu.png", "./Mazkiplay.png",
+  "./css/app.css",
+  "./js/app.js", "./js/config.js", "./js/store.js", "./js/net.js", "./js/local.js",
+  "./js/md.js", "./js/canvas.js", "./js/device.js", "./js/features.js", "./js/agent.js", "./js/gate.js"
+];
 
 self.addEventListener("install", e => {
   self.skipWaiting();
-  e.waitUntil(caches.open(C).then(c => c.addAll(SHELL)).catch(() => {}));
+  e.waitUntil(caches.open(V).then(c => c.addAll(SHELL)).catch(() => {}));
 });
 
 self.addEventListener("activate", e => {
-  e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== C).map(k => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys()
+    .then(ks => Promise.all(ks.filter(k => k !== V).map(k => caches.delete(k))))
+    .then(() => self.clients.claim()));
 });
+
+const NET_ONLY = /openrouter\.ai|api\.openai|api\.x\.ai|anthropic|groq|deepseek|mistral|generativelanguage|huggingface|pollinations|allorigins|ipify|aladhan/;
 
 self.addEventListener("fetch", e => {
   const r = e.request;
   if (r.method !== "GET") return;
   const u = new URL(r.url);
-  // jangan cache API OpenRouter & huggingface (model lokal urus sendiri)
-  if (u.hostname.endsWith("openrouter.ai") || u.hostname.endsWith("huggingface.co") || u.hostname.endsWith("hf.co")) return;
 
-  if (r.mode === "navigate" || u.pathname.endsWith(".html")) {
-    e.respondWith(fetch(r).then(res => { const cp = res.clone(); caches.open(C).then(c => c.put(r, cp)); return res; }).catch(() => caches.match(r).then(m => m || caches.match("./index.html"))));
+  if (NET_ONLY.test(u.hostname)) {
+    e.respondWith(fetch(r).catch(() => caches.match(r)));
     return;
   }
-  e.respondWith(caches.match(r).then(m => m || fetch(r).then(res => { if (res.ok) { const cp = res.clone(); caches.open(C).then(c => c.put(r, cp)); } return res; }).catch(() => m)));
+  if (u.origin !== location.origin) {
+    e.respondWith(caches.match(r).then(m => m || fetch(r).then(res => {
+      if (res.ok) { const cp = res.clone(); caches.open(V).then(c => c.put(r, cp)); }
+      return res;
+    }).catch(() => m)));
+    return;
+  }
+  if (r.mode === "navigate") {
+    e.respondWith(fetch(r).then(res => {
+      const cp = res.clone(); caches.open(V).then(c => c.put(r, cp)); return res;
+    }).catch(() => caches.match("./index.html")));
+    return;
+  }
+  e.respondWith(caches.match(r).then(m => m || fetch(r).then(res => {
+    if (res.ok) { const cp = res.clone(); caches.open(V).then(c => c.put(r, cp)); }
+    return res;
+  })));
 });
