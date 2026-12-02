@@ -1,4 +1,5 @@
 const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+export const escape = esc;
 
 function inline(s) {
   return esc(s)
