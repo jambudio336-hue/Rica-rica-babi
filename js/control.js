@@ -70,7 +70,7 @@ export function panel() {
     a.download = `shot-${Date.now()}.png`;
     a.click();
   };
-  $("cBg").onclick = async () => { await sh.service(true); toast("Service latar diminta."); };
+  $("cBg").onclick = async () => { const r = await sh.service(true); toast(r ? "Service latar diminta." : "Fitur ini memerlukan APK native yang mendukung service."); };
 
   $("gBack").onclick = () => sh.global_("back");
   $("gHome").onclick = () => sh.global_("home");
@@ -82,8 +82,12 @@ export function panel() {
     const cmd = $("cCmd").value.trim();
     if (!cmd) return;
     $("cOut").textContent = "…";
-    const r = await sh.sh(cmd);
-    $("cOut").textContent = `$ ${cmd}\n${r.out || ""}${r.err ? "\n[err] " + r.err : ""}`;
+    try {
+      const r = await sh.sh(cmd);
+      $("cOut").textContent = `$ ${cmd}\n${r.out || ""}${r.err ? "\n[err] " + r.err : ""}`;
+    } catch (err) {
+      $("cOut").textContent = `$ ${cmd}\n[error] ${err.message}`;
+    }
   };
 
   sh.apps().then(list => {
