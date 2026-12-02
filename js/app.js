@@ -195,7 +195,8 @@ async function send() {
         { type: "text", text: content },
         ...imgs.map(u => ({ type: "image_url", image_url: { url: u } }))
       ]};
-      await net.stream(msgs, {}, onTok, () => {}, e => { throw e; });
+      if (S.settings.autoRotate) await net.autoRun(msgs, onTok, () => {}, e => { throw e; });
+      else await net.stream(msgs, {}, onTok, () => {}, e => { throw e; });
     }
   } catch (e) {
     acc = acc || `⚠ **${e.message}**`;
@@ -420,12 +421,18 @@ function sheetTools() {
   $("tCheck").onclick = () => { sheet.classList.remove("on"); ft.toolView("CHECK WEBSITE", "https://web-check.xyz/"); };
   $("tOsint").onclick = () => { sheet.classList.remove("on"); ft.toolView("OSINT", "https://osint4all.com/tool/"); };
   $("tDracin").onclick = () => {
-    sheet.classList.remove("on");
-    sheetBody.innerHTML = "";
-    const srcs = ft.DRACIN_SOURCES.map(s => `<button class="sheet-btn" data-d="${s.url}">${s.name}</button>`).join("");
-    ft.dracin(ft.DRACIN_SOURCES[0].url);
-    toast("Pilih sumber lain lewat tombol ↗");
-    window._srcs = srcs;
+    $("sheetTitle").textContent = "PILIH SUMBER DRACIN";
+    sheetBody.innerHTML = ft.DRACIN_SOURCES.map((s, i) =>
+      `<button class="sheet-btn" data-dracin="${i}">${md.escape(s.name)}</button>`
+    ).join("") || "<small>Sumber belum tersedia.</small>";
+    sheetBody.onclick = e => {
+      const b = e.target.closest("[data-dracin]");
+      if (!b) return;
+      const source = ft.DRACIN_SOURCES[Number(b.dataset.dracin)];
+      if (!source) return;
+      sheet.classList.remove("on");
+      ft.dracin(source.url);
+    };
   };
   $("tImg").onclick = () => {
     const p = prompt("Prompt gambar:");
