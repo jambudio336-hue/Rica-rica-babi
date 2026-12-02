@@ -1,5 +1,5 @@
 import { sysPrompt } from "./config.js";
-import { settings, memory } from "./store.js";
+import { settings, memory, saveSettings } from "./store.js";
 import * as net from "./net.js";
 
 const el = id => document.getElementById(id);
@@ -200,6 +200,7 @@ el("agText").addEventListener("keydown", e => {
 });
 el("agSpeak").addEventListener("click", () => {
   settings.speak = !settings.speak;
+  saveSettings();
   el("agSpeak").style.opacity = settings.speak ? 1 : 0.4;
   if (!settings.speak) speechSynthesis.cancel();
 });
