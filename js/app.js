@@ -271,6 +271,10 @@ $("setBtn").addEventListener("click", () => openSheet("settings"));
 $("openKey").addEventListener("click", () => openSheet("key"));
 $("openMem").addEventListener("click", () => openSheet("memory"));
 $("openDevice").addEventListener("click", () => openSheet("device"));
+import { panel as controlPanel } from "./control.js";
+$("openControl").addEventListener("click", () => openSheet("control"));
+// di dalam openSheet():
+if (kind === "control") { sheet.classList.add("on"); return controlPanel(); }
 
 /* ---------------- SHEETS ---------------- */
 const sheet = $("sheet"), sheetBody = $("sheetBody");
