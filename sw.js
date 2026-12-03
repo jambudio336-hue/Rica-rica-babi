@@ -1,6 +1,6 @@
-const V='dk-v9';
+const V='dk-v10';
 const CORE=['./','index.html','css/style.css','samsu.png','Mazkiplay.png','manifest.json',
-  'js/boot.js?v=dk-v9','js/store.js','js/ai.js','js/offline.js','js/chat.js','js/canvas.js',
+  'js/boot.js?v=dk-v10','js/store.js','js/ai.js','js/offline.js','js/chat.js','js/canvas.js',
   'js/agent.js','js/tools.js','js/dracin.js','js/github.js'];
 
 self.addEventListener('install',e=>{
