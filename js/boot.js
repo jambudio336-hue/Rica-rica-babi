@@ -200,8 +200,14 @@ function settings(){
   $('#setFx').onclick=()=>{S.set('fx',!cfg().fx);$('#setFx').textContent=cfg().fx?'aktif':'mati'};
   $('#setPerm').onclick=async()=>{
     const out=[];
-    try{await navigator.mediaDevices.getUserMedia({video:true});out.push('kamera ok')}catch{out.push('kamera tolak')}
-    try{await navigator.mediaDevices.getUserMedia({audio:true});out.push('mic ok')}catch{out.push('mic tolak')}
+    try{
+      const stream=await navigator.mediaDevices.getUserMedia({video:true});
+      stream.getTracks().forEach(t=>t.stop());out.push('kamera ok');
+    }catch{out.push('kamera tolak')}
+    try{
+      const stream=await navigator.mediaDevices.getUserMedia({audio:true});
+      stream.getTracks().forEach(t=>t.stop());out.push('mic ok');
+    }catch{out.push('mic tolak')}
     try{await new Promise((r,j)=>navigator.geolocation.getCurrentPosition(r,j,{timeout:9000}));out.push('lokasi ok')}catch{out.push('lokasi tolak')}
     try{out.push('notif '+(await Notification.requestPermission()))}catch{}
     try{out.push('baterai '+await navigator.getBattery().then(b=>b.level))}catch{}
