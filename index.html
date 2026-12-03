@@ -165,6 +165,11 @@
 (function(){
   window.__DK_BOOT_READY__ = false;
   window.__DK_BOOT_ERROR__ = '';
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('./sw.js')
+      .then(reg=>reg.update())
+      .catch(err=>{window.__DK_BOOT_ERROR__='Service Worker: '+(err.message||String(err))});
+  }
   window.addEventListener('error', function(e){
     window.__DK_BOOT_ERROR__ = e.message || (e.target && e.target.src ? 'Gagal memuat ' + e.target.src : 'JavaScript error');
   }, true);
@@ -185,6 +190,6 @@
   },7000);
 })();
 </script>
-<script type="module" src="js/boot.js"></script>
+<script type="module" src="js/boot.js?v=dk-v6"></script>
 </body>
 </html>
