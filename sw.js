@@ -1,4 +1,4 @@
-const V='dk-v4';
+const V='dk-v5';
 const CORE=['./','index.html','css/style.css','samsu.png','Mazkiplay.png','manifest.json',
   'js/boot.js','js/store.js','js/ai.js','js/offline.js','js/chat.js','js/canvas.js',
   'js/agent.js','js/tools.js','js/dracin.js','js/github.js'];
