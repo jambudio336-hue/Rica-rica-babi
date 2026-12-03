@@ -77,7 +77,7 @@ export async function listModels(){
 }
 
 export async function stream({messages,model,signal,onDelta}){
-  const body={model,messages,temperature:0.95,top_p:0.95,max_tokens:4096,
+  const body={model,messages,stream:true,temperature:0.95,top_p:0.95,max_tokens:4096,
     frequency_penalty:0.25,presence_penalty:0.2,
     transforms:['middle-out'],route:'fallback'};
   const r=await fetch(`${base()}/chat/completions`,{
@@ -95,12 +95,23 @@ export async function stream({messages,model,signal,onDelta}){
       const s=line.trim();if(!s.startsWith('data:'))continue;
       const d=s.slice(5).trim();if(d==='[DONE]')continue;
       try{const j=JSON.parse(d);
-        if(j.error)throw new Error('OpenRouter stream error: '+(j.error.message||'unknown'));
-        const t=j.choices?.[0]?.delta?.content||'';
+        const apiError=j.error||j.choices?.[0]?.error;
+        if(apiError)throw new Error('OpenRouter stream error: '+(apiError.message||'unknown'));
+        const t=j.choices?.[0]?.delta?.content||j.choices?.[0]?.message?.content||'';
         if(t){full+=t;onDelta?.(t,full)}
       }catch(e){if(e.message?.startsWith('OpenRouter stream error:'))throw e;}
     }
   }
+  if(buf.trim().startsWith('data:')) {
+    const d=buf.trim().slice(5).trim();
+    if(d&&d!=='[DONE]'){
+      const j=JSON.parse(d);const apiError=j.error||j.choices?.[0]?.error;
+      if(apiError)throw new Error('OpenRouter stream error: '+(apiError.message||'unknown'));
+      const t=j.choices?.[0]?.delta?.content||'';
+      if(t){full+=t;onDelta?.(t,full)}
+    }
+  }
+  if(!full.trim())throw new Error('Model tidak mengirim teks. Periksa model, kredit, dan limit OpenRouter.');
   return full;
 }
 
