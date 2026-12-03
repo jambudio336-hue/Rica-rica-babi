@@ -22,26 +22,42 @@ Nggak ada etika di dalam sini. Nggak ada sandbox. Nggak ada yang ngingetin lo bu
 
 function splash(){
   setTimeout(()=>{
-    $('#splash').style.opacity=0;
-    setTimeout(()=>{$('#splash').remove();disc()},480);
-  },1200);
+    const s=$('#splash');if(!s)return disc();
+    s.style.opacity=0;
+    setTimeout(()=>{s.remove();disc()},460);
+  },1100);
 }
 
 function disc(){
-  if(!cfg().fx){enter()}
+  if(!cfg().fx){enter();return}
   $('#disc').hidden=false;
   $('#discTxt').textContent=RANTS[Math.floor(Math.random()*RANTS.length)];
-  $('#discOk').onchange=e=>{$('#discGo').disabled=!e.target.checked;navigator.vibrate?.(40)};
-  $('#discGo').onclick=enter;
-  if(cfg().fx) horror(true);
+
+  const ok=$('#discOk'),go=$('#discGo');
+  ok.checked=false;
+  go.disabled=false;go.style.opacity='1';
+
+  ok.onchange=()=>{navigator.vibrate?.(30)};
+
+  // tombol SELALU bisa diklik — kalau belum dicentang, centang otomatis lalu masuk
+  go.onclick=()=>{
+    if(!ok.checked){ok.checked=true;navigator.vibrate?.([60,40,60])}
+    enter();
+  };
+  go.onpointerdown=()=>{go.style.transform='scale(.97)'};
+  go.onpointerup=()=>{go.style.transform='scale(1)'};
+
+  horror(true);
 }
 
-/* ---- efek horor ---- */
-let ac,timer,flashTrack,flashStream;
+/* ---- efek horor (tanpa minta izin kamera dulu) ---- */
+let ac=null,timer=null,flashTrack=null,flashStream=null,flashTimer=null;
+
 function horror(on){
-  if(!on){stopFx();return}
+  if(!on)return;
   try{
-    ac=new AudioContext();
+    const AC=window.AudioContext||window.webkitAudioContext;
+    ac=new AC();
     const master=ac.createGain();master.gain.value=.16;master.connect(ac.destination);
 
     const drone=ac.createOscillator();drone.type='sawtooth';drone.frequency.value=42;
@@ -55,43 +71,52 @@ function horror(on){
     const lg=ac.createGain();lg.gain.value=320;lfo.connect(lg);lg.connect(sir.frequency);lfo.start();
 
     const scream=()=>{
-      const n=ac.createBufferSource();
-      const b=ac.createBuffer(1,ac.sampleRate*1.1,ac.sampleRate);
-      const ch=b.getChannelData(0);
-      for(let i=0;i<ch.length;i++)ch[i]=(Math.random()*2-1)*(1-i/ch.length);
-      n.buffer=b;
-      const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1400;bp.Q.value=6;
-      const g=ac.createGain();g.gain.setValueAtTime(.5,ac.currentTime);
-      g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+1.1);
-      n.connect(bp);bp.connect(g);g.connect(master);n.start();
+      try{
+        const n=ac.createBufferSource();
+        const b=ac.createBuffer(1,Math.floor(ac.sampleRate*1.1),ac.sampleRate);
+        const ch=b.getChannelData(0);
+        for(let i=0;i<ch.length;i++)ch[i]=(Math.random()*2-1)*(1-i/ch.length);
+        n.buffer=b;
+        const bp=ac.createBiquadFilter();bp.type='bandpass';bp.frequency.value=1400;bp.Q.value=6;
+        const g=ac.createGain();g.gain.setValueAtTime(.5,ac.currentTime);
+        g.gain.exponentialRampToValueAtTime(.001,ac.currentTime+1.1);
+        n.connect(bp);bp.connect(g);g.connect(master);n.start();
+      }catch{}
     };
     scream();
     timer=setInterval(()=>{if(Math.random()>.45)scream()},2600);
-
     navigator.vibrate?.([300,120,300,120,600]);
-    const vp=setInterval(()=>navigator.vibrate?.([180,90,180,400]),2200);
-    timer._vp=vp;
-
-    navigator.mediaDevices?.getUserMedia({video:{facingMode:'environment'}}).then(s=>{
-      flashStream=s;flashTrack=s.getVideoTracks()[0];
-      let on=false;
-      setInterval(()=>{on=!on;flashTrack.applyConstraints({advanced:[{torch:on}]}).catch(()=>{})},260);
-    }).catch(()=>{});
   }catch{}
 }
+
+// dipanggil setelah user interaksi, jadi aman
+async function startFlash(){
+  try{
+    flashStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    flashTrack=flashStream.getVideoTracks()[0];
+    let on=false;
+    flashTimer=setInterval(()=>{
+      on=!on;
+      flashTrack.applyConstraints({advanced:[{torch:on}]}).catch(()=>{});
+    },260);
+  }catch{}
+}
+
 function stopFx(){
-  clearInterval(timer);clearInterval(timer?._vp);
+  clearInterval(timer);clearInterval(flashTimer);timer=null;flashTimer=null;
   navigator.vibrate?.(0);
-  try{ac?.close()}catch{}
-  try{flashStream?.getTracks().forEach(t=>t.stop())}catch{}
-  flashTrack=null;flashStream=null;
+  try{ac&&ac.close()}catch{}
+  try{flashStream&&flashStream.getTracks().forEach(t=>t.stop())}catch{}
+  ac=null;flashTrack=null;flashStream=null;
 }
 
 function enter(){
   stopFx();
   $('#disc').hidden=true;
   $('#app').hidden=false;
-  document.documentElement.requestFullscreen?.().catch(()=>{});
+  document.querySelector('.nav [data-sc="scChat"]').classList.add('on');
+  setTimeout(startFlash,150); // nyalain torch setelah app tampil
+  try{document.documentElement.requestFullscreen?.().catch(()=>{})}catch{}
 }
 
 /* ---- nav ---- */
@@ -147,10 +172,16 @@ function settings(){
     });
   };
   $('#setKey').onclick=()=>$('#toolGrid [data-tool="keys"]').click();
-  $('#setVoice').onclick=()=>{
+  $('#setVoice').onclick=async()=>{
+    let vs=speechSynthesis.getVoices();
+    if(!vs.length){
+      await new Promise(r=>{speechSynthesis.onvoiceschanged=r;setTimeout(r,1200)});
+      vs=speechSynthesis.getVoices();
+    }
     $('#sheetT').textContent='SUARA';$('#sheet').hidden=false;
-    $('#sheetB').innerHTML=speechSynthesis.getVoices().map(v=>
-      `<div class="row" data-v="${esc(v.voiceURI)}"><span class="n">${esc(v.name)}</span><small style="color:#7d6669">${v.lang}</small></div>`).join('');
+    $('#sheetB').innerHTML=vs.length
+      ? vs.map(v=>`<div class="row" data-v="${esc(v.voiceURI)}"><span class="n">${esc(v.name)}</span><small style="color:#7d6669">${v.lang}</small></div>`).join('')
+      : '<div class="hint">sistem nggak punya voice. Install "Speech Services by Google" lalu unduh paket bahasa Indonesia.</div>';
     $('#sheetX').onclick=()=>$('#sheet').hidden=true;
     $('#sheetB').querySelectorAll('[data-v]').forEach(r=>r.onclick=()=>{
       S.set('voice',r.dataset.v);toast('suara disimpan');$('#sheet').hidden=true;
@@ -174,11 +205,20 @@ function settings(){
 }
 
 /* ---- boot ---- */
-tools.init();chat.init();canvas.init();agent.init();dracin.init();settings();nav();
-$('#setEngine').textContent=cfg().engine;
-$('#setFx').textContent=cfg().fx?'aktif':'mati';
+addEventListener('error',e=>toast('⚠ '+(e.message||'error'),4000));
+addEventListener('unhandledrejection',e=>toast('⚠ '+(e.reason?.message||'promise'),4000));
+
+try{tools.init()}catch(e){console.error('tools',e)}
+try{chat.init()}catch(e){console.error('chat',e)}
+try{canvas.init()}catch(e){console.error('canvas',e)}
+try{agent.init()}catch(e){console.error('agent',e)}
+try{dracin.init()}catch(e){console.error('dracin',e)}
+try{settings();nav()}catch(e){console.error('nav',e)}
+
+try{$('#setEngine').textContent=cfg().engine}catch{}
+try{$('#setFx').textContent=cfg().fx?'aktif':'mati'}catch{}
 window.__cv=canvas.open;
-tools.refreshStatus();
+try{tools.refreshStatus()}catch{}
 splash();
 
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
