@@ -138,7 +138,30 @@ function nav(){
     if(b.dataset.sc==='scDracin')$('#drGrid').children.length||dracin.browse();
     if(b.dataset.sc==='scSet')tools.refreshStatus();
   });
-  $('#btnMenu').onclick=()=>document.querySelector('.nav [data-sc="scChat"]').click();
+  // Hamburger membuka menu navigasi, bukan sekadar memindahkan ke tab Chat.
+  $('#btnMenu').onclick=()=>{
+    const items=[
+      ['scChat','💬','Chat'],
+      ['scCanvas','🖼','Canvas'],
+      ['scAgent','🔥','Kiplay'],
+      ['scTools','🧰','Tools'],
+      ['scDracin','🎬','Dracin'],
+      ['scSet','⚙','Pengaturan']
+    ];
+    $('#sheetT').textContent='MENU NAVIGASI';
+    $('#sheetB').innerHTML=items.map(([id,icon,label])=>
+      `<button type="button" class="row" data-menu-screen="${id}" style="width:100%;text-align:left;color:inherit;background:transparent;cursor:pointer;min-height:48px"><span class="n">${icon} &nbsp; ${label}</span><span aria-hidden="true">›</span></button>`
+    ).join('');
+    $('#sheet').hidden=false;
+    $('#sheetX').onclick=()=>$('#sheet').hidden=true;
+    $('#sheetB').querySelectorAll('[data-menu-screen]').forEach(item=>{
+      item.onclick=()=>{
+        const target=document.querySelector('.nav [data-sc="'+item.dataset.menuScreen+'"]');
+        if(target)target.click();
+        $('#sheet').hidden=true;
+      };
+    });
+  };
   $('#btnModel').onclick=modelSheet;
   const themeButton=$('#btnTheme');if(themeButton)themeButton.onclick=()=>{};
 }
