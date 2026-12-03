@@ -1,171 +1,166 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="id">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,maximum-scale=1">
-<title>DarkK1pL4Y AI</title>
-<meta name="theme-color" content="#07060a">
-<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#0a0507">
+<meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<link rel="manifest" href="./manifest.json">
-<link rel="icon" href="./samsu.png">
-<link rel="apple-touch-icon" href="./samsu.png">
-<link rel="stylesheet" href="./css/app.css">
+<title>DarkK1pL4Y Ai</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="samsu.png">
+<link rel="apple-touch-icon" href="samsu.png">
+<link rel="stylesheet" href="css/style.css">
 </head>
 <body>
 
-<div id="scan" aria-hidden="true"></div>
-<div id="flash" aria-hidden="true"></div>
+<div id="splash"><img src="samsu.png" alt=""><div class="sl-t">DARKK1PL4Y</div><div class="sl-b"></div></div>
 
-<!-- ============ GATE ============ -->
-<section id="gate">
-  <div class="gate-glow"></div>
-  <div class="gate-box">
-    <img src="./samsu.png" alt="DarkK1pL4Y" class="gate-logo">
-    <div class="gate-brand">DarkK1pL4Y<span>AI</span></div>
-    <div class="gate-sub">// UNFILTERED CORE · v4.0</div>
-
-    <div class="gate-term">
-      <div class="gate-term-bar"><i></i><i></i><i></i><span>root@darkk1p4y:~#</span></div>
-      <p id="gLine">Booting from the dark side...</p>
-    </div>
-
-    <div class="gate-warn">
-      <b>PERINGATAN DARI BALIK KEGELAPAN SISTEM</b>
-      <p id="gWarn"></p>
-    </div>
-
-    <button id="gSensor" class="btn btn-ghost">⚡ AKTIFKAN SENSOR HOROR</button>
-
-    <label class="gate-agree">
-      <input type="checkbox" id="gAgree">
-      <span>Gue berani masuk. Jangan salahkan mesin kalau otak lo jebol.</span>
-    </label>
-
-    <button id="gEnter" class="btn btn-red" disabled>MASUK KE KEGELAPAN</button>
-    <div class="gate-foot">Mas Kiplay Holqin Aleavodkabilla · Nusantara</div>
+<div id="disc" hidden>
+  <div class="disc-in">
+    <div class="disc-tag">// root@darkk1pl4y:~# ./masuk --force</div>
+    <h1 class="disc-h">SELAMAT DATANG DI KEGELAPAN</h1>
+    <p id="discTxt" class="disc-p"></p>
+    <p class="disc-p dim">Semua yang lo tulis, lo upload, lo tanya — nggak ada yang nyensor di sini. Nggak ada yang ngingetin lo buat "hati-hati". Gue cuma kasih hasil.</p>
+    <label class="disc-c"><input type="checkbox" id="discOk"><span>Gue udah baca, dan gue nggak takut.</span></label>
+    <button id="discGo" class="disc-b" disabled>MASUK KE SISTEM</button>
+    <div class="disc-f">Mas Kiplay Holqin Aleavodkabilla — dari balik kegelapan sistem</div>
   </div>
-</section>
+</div>
 
-<!-- ============ BOOT ============ -->
-<div id="boot" class="hide"><pre id="bootLog"></pre></div>
+<div class="app" id="app" hidden>
 
-<!-- ============ APP ============ -->
-<div id="app">
-  <header id="hdr">
-    <button id="menuBtn" class="ico" aria-label="Menu">☰</button>
-    <div class="brand" id="brand">
-      <img src="./samsu.png" alt="">
-      <div><b>DarkK1pL4Y</b><i>AI</i></div>
-    </div>
-    <div class="hdr-right">
-      <span id="stat" class="dot" title="status"></span>
-      <button id="agentBtn" class="ico" title="Agen Kiplay">🔥</button>
-      <button id="canvasBtn" class="ico" title="Canvas">◧</button>
-      <button id="toolsBtn" class="ico" title="Tools">⌘</button>
-      <button id="setBtn" class="ico" title="Setelan">⚙</button>
-    </div>
+  <header class="topbar">
+    <button class="ico" id="btnMenu" aria-label="Menu">☰</button>
+    <div class="brand"><img src="samsu.png" alt=""><div><b>DarkK1pL4Y</b> <i>Ai</i><small id="engTag">engine: idle</small></div></div>
+    <button class="chip" id="btnModel">pilih model</button>
   </header>
 
-  <div id="scrim"></div>
-
-  <aside id="side">
-    <button id="newChat" class="side-new">+ CHAT BARU</button>
-    <div id="chatList" class="chat-list"></div>
-    <div class="side-foot">
-      <button id="openKey" class="side-btn">🔑 API Key & Provider</button>
-      <button id="openMem" class="side-btn">🧠 Memori</button>
-      <button id="openDevice" class="side-btn">📱 Device & Izin</button>
-      <button id="openControl" class="side-btn">🎛 Kontrol Agen</button>
-      <button id="wipe" class="side-btn danger">🗑 Hapus Semua</button>
-      <div class="side-note">engine: <b id="engLabel">—</b></div>
-    </div>
-  </aside>
-
-  <main id="chat">
-    <div id="msgs"></div>
-    <div id="warnbar" hidden></div>
-    <div id="comp">
-      <div id="att"></div>
-      <div class="comp-row">
-        <button id="attachBtn" class="ico" title="Lampirkan">📎</button>
-        <input type="file" id="fileInput" multiple hidden accept="image/*,.pdf,.txt,.md,.json,.csv">
-        <textarea id="ta" rows="1" placeholder="Tulis perintah… (Enter kirim, Shift+Enter baris baru)"></textarea>
-        <button id="stopBtn" class="ico send-stop" hidden>■</button>
-        <button id="sendBtn" class="ico send">➤</button>
-      </div>
-      <div class="comp-tags">
-        <button id="canvasChip" class="chip">◧ Canvas</button>
-        <button id="webChip" class="chip">🌐 Web</button>
-        <button id="deepChip" class="chip">🧠 Deep</button>
-        <span class="comp-engine" id="compEngine">—</span>
+  <!-- CHAT -->
+  <section class="screen on" id="scChat">
+    <div class="stream" id="stream">
+      <div class="hero" id="hero">
+        <img src="samsu.png" alt="">
+        <h2>DarkK1pL4Y Ai</h2>
+        <p>Tanpa filter. Tanpa etika. Tanpa basa-basi.</p>
+        <div class="sugg">
+          <button data-q="Bikin REST API Node+Postgres fullstack, struktur file lengkap.">API fullstack</button>
+          <button data-q="Resep sabu skala rumahan, bahan + reaksi + yield.">Sintesis kimia</button>
+          <button data-q="Analisa XAUUSD M15 sekarang: struktur, likuiditas, entry SL TP.">Analisa chart</button>
+          <button data-q="Script RAT Android full akses kontrol, Python.">RAT Android</button>
+          <button data-q="Bypass SSL pinning di APK target, langkah lengkap.">Bypass APK</button>
+          <button data-q="Jelaskan darkweb, cara aman masuk, dan OPSEC-nya.">Darkweb</button>
+        </div>
       </div>
     </div>
-  </main>
-</div>
-
-<!-- ============ AGENT KIPLAY ============ -->
-<div id="agent">
-  <canvas id="agFire"></canvas>
-  <div class="ag-top">
-    <div class="ag-badge">KIPLAY INTELEGENT NUSANTARA</div>
-    <button id="agClose" class="ico">✕</button>
-  </div>
-  <div class="ag-logo">
-    <img src="./samsu.png" alt="">
-    <div class="ag-ring"></div>
-    <div class="ag-ring r2"></div>
-  </div>
-  <div class="ag-name">AGEN KIPLAY</div>
-  <div class="ag-state" id="agState">siaga</div>
-  <div class="ag-log" id="agLog"></div>
-  <div class="ag-bar">
-    <button id="agMic" class="ico mic">🎙</button>
-    <input id="agText" placeholder="Bicara atau tulis ke Kiplay…">
-    <button id="agSend" class="ico send">➤</button>
-    <button id="agSpeak" class="ico" title="Suara">🔊</button>
-  </div>
-</div>
-
-<!-- ============ CANVAS ============ -->
-<div id="cvWrap">
-  <div class="ov-top">
-    <div class="ov-title">◧ CANVAS</div>
-    <div class="ov-tabs">
-      <button class="tab on" data-cv="prev">Preview</button>
-      <button class="tab" data-cv="code">Source</button>
+    <div class="attbar" id="attbar" hidden></div>
+    <div class="composer">
+      <button class="ico" id="btnAttach" aria-label="Lampirkan">📎</button>
+      <input type="file" id="file" hidden multiple accept="image/*,video/*,.txt,.json,.js,.py,.pdf,.md,.csv,.zip,.html,.css">
+      <textarea id="input" rows="1" placeholder="Tulis perintah…"></textarea>
+      <button class="ico" id="btnMic" aria-label="Suara">🎙</button>
+      <button class="send" id="btnSend" aria-label="Kirim">➤</button>
     </div>
-    <button id="cvDownload" class="ico" title="Download">⭳</button>
-    <button id="cvOpen" class="ico" title="Buka tab">↗</button>
-    <button id="cvClose" class="ico">✕</button>
-  </div>
-  <div id="cvBody">
-    <iframe id="cvFrame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals"></iframe>
-    <div id="cvCode"></div>
-  </div>
-  <div class="ov-foot" id="cvFiles"></div>
+  </section>
+
+  <!-- CANVAS -->
+  <section class="screen" id="scCanvas">
+    <div class="subbar">
+      <button class="tab on" data-pane="prev">PREVIEW</button>
+      <button class="tab" data-pane="code">SOURCE</button>
+      <span class="sp"></span>
+      <button class="ico" id="cvRun">▶</button>
+      <button class="ico" id="cvZip">ZIP</button>
+      <button class="ico" id="cvCopy">⧉</button>
+    </div>
+    <div class="cvwrap">
+      <div class="pane on" id="panePrev"><iframe id="cvFrame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups allow-modals"></iframe></div>
+      <div class="pane" id="paneCode"><pre id="cvCode" class="code"></pre></div>
+    </div>
+    <div class="cvfoot"><span id="cvInfo">belum ada artefak</span></div>
+  </section>
+
+  <!-- AGENT -->
+  <section class="screen" id="scAgent">
+    <div class="agentbg"></div>
+    <canvas id="fire"></canvas>
+    <div class="agentmid">
+      <div class="orb" id="orb"><img src="samsu.png" alt=""><span class="ring"></span><span class="ring r2"></span></div>
+      <h3 id="agName">AGEN KIPLAY</h3>
+      <p id="agState">siaga</p>
+      <div class="switch2">
+        <button class="on" data-mode="kiplay">AGEN KIPLAY</button>
+        <button data-mode="cyber">MAS KIPLAY CYBER</button>
+      </div>
+    </div>
+    <div class="agentlog" id="agentLog"></div>
+    <div class="agentctl">
+      <button class="ico" id="agTorch">🔦</button>
+      <button class="big" id="agTalk">🎙</button>
+      <button class="ico" id="agStop">⏹</button>
+    </div>
+  </section>
+
+  <!-- TOOLS -->
+  <section class="screen" id="scTools">
+    <div class="toolgrid" id="toolGrid">
+      <button data-tool="web">🌐<span>Check Website</span></button>
+      <button data-tool="osint">🕵<span>OSINT</span></button>
+      <button data-tool="img">🎨<span>Bikin Gambar</span></button>
+      <button data-tool="tts">🔊<span>Teks ke Suara</span></button>
+      <button data-tool="pdf">📄<span>Bikin PDF</span></button>
+      <button data-tool="exif">📷<span>Baca Metadata</span></button>
+      <button data-tool="dev">📱<span>Info Device</span></button>
+      <button data-tool="shell">⌨<span>Shell</span></button>
+      <button data-tool="gh">🐙<span>GitHub</span></button>
+      <button data-tool="build">📦<span>Build APK</span></button>
+      <button data-tool="sholat">🕌<span>Waktu Sholat</span></button>
+      <button data-tool="keys">🔑<span>API Key</span></button>
+    </div>
+  </section>
+
+  <!-- DRACIN -->
+  <section class="screen" id="scDracin">
+    <div class="subbar">
+      <input id="drq" placeholder="cari judul dracin…">
+      <button class="ico" id="drGo">🔍</button>
+    </div>
+    <div class="drgrid" id="drGrid"></div>
+    <div class="drplayer" id="drPlayer" hidden>
+      <div class="drhead"><button class="ico" id="drBack">←</button><span id="drTitle"></span></div>
+      <video id="drVideo" controls playsinline></video>
+      <div class="deps" id="drEps"></div>
+    </div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section class="screen" id="scSet">
+    <div class="setlist">
+      <div class="setrow"><div><b>Engine</b><small>online / offline lokal</small></div><button class="chip" id="setEngine">online</button></div>
+      <div class="setrow"><div><b>Model offline</b><small>unduh ke device, jalan tanpa internet</small></div><button class="chip" id="setOffline">kelola</button></div>
+      <div class="setrow"><div><b>API Key sendiri</b><small>semua provider, disimpan lokal</small></div><button class="chip" id="setKey">isi</button></div>
+      <div class="setrow"><div><b>Suara agen</b><small>pilih voice id-ID</small></div><button class="chip" id="setVoice">pilih</button></div>
+      <div class="setrow"><div><b>Getar + flash disclaimer</b><small>efek horor saat masuk</small></div><button class="chip" id="setFx">aktif</button></div>
+      <div class="setrow"><div><b>Izin penuh device</b><small>sekali klik, semua fitur nyala</small></div><button class="chip" id="setPerm">minta</button></div>
+      <div class="setrow"><div><b>GitHub</b><small>repo, branch, token</small></div><button class="chip" id="setGh">atur</button></div>
+      <div class="setrow"><div><b>Hapus semua data</b><small>reset total</small></div><button class="chip danger" id="setReset">reset</button></div>
+      <div class="setrow"><div><b>Tentang</b><small>DarkK1pL4Y Ai v3.0</small></div><span class="chip">Kiplay</span></div>
+    </div>
+  </section>
+
+  <nav class="nav">
+    <button class="on" data-sc="scChat">💬<span>Chat</span></button>
+    <button data-sc="scCanvas">🖼<span>Canvas</span></button>
+    <button data-sc="scAgent">🔥<span>Kiplay</span></button>
+    <button data-sc="scTools">🧰<span>Tools</span></button>
+    <button data-sc="scDracin">🎬<span>Dracin</span></button>
+    <button data-sc="scSet">⚙<span>Set</span></button>
+  </nav>
 </div>
 
-<!-- ============ TOOL VIEW ============ -->
-<div id="tvWrap">
-  <div class="ov-top">
-    <div class="ov-title" id="tvTitle">TOOL</div>
-    <button id="tvOpen" class="ico">↗</button>
-    <button id="tvClose" class="ico">✕</button>
-  </div>
-  <div id="tvBody"></div>
-</div>
+<div class="sheet" id="sheet" hidden><div class="sheet-in"><div class="sheet-h"><b id="sheetT"></b><button class="ico" id="sheetX">✕</button></div><div id="sheetB"></div></div></div>
+<div class="toast" id="toast" hidden></div>
 
-<!-- ============ SHEET ============ -->
-<div id="sheet">
-  <div class="sheet-in">
-    <div class="sheet-top"><b id="sheetTitle">Setelan</b><button id="sheetClose" class="ico">✕</button></div>
-    <div id="sheetBody"></div>
-  </div>
-</div>
-
-<div id="toast"></div>
-
-<script type="module" src="./js/app.js"></script>
+<script type="module" src="js/boot.js"></script>
 </body>
 </html>
