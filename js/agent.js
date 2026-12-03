@@ -53,11 +53,16 @@ export function speak(text,m=mode){
   u.onstart=()=>{speaking=true;$('#orb').classList.add('talk')};
   u.onend=()=>{speaking=false;$('#orb').classList.remove('talk')};
   u.onerror=e=>{speaking=false;$('#orb').classList.remove('talk');toast('Suara gagal: '+(e.error||'TTS error'))};
-  if(!voices.length){
-    const retry=()=>{speechSynthesis.onvoiceschanged=null;const selected=voiceFor(m);if(selected)u.voice=selected;speechSynthesis.speak(u)};
-    speechSynthesis.onvoiceschanged=retry;
-    setTimeout(()=>{if(!speaking&&speechSynthesis.pending===false&&speechSynthesis.speaking===false){speechSynthesis.onvoiceschanged=null;speechSynthesis.speak(u)}},900);
-  }else speechSynthesis.speak(u);
+  let queued=false;
+  const play=()=>{
+    if(queued)return;
+    queued=true;speechSynthesis.onvoiceschanged=null;
+    const selected=voiceFor(m);if(selected)u.voice=selected;
+    speechSynthesis.resume?.();
+    speechSynthesis.speak(u);
+  };
+  if(!voices.length){speechSynthesis.onvoiceschanged=play;setTimeout(play,1000)}
+  else play();
 }
 
 function log(who,text){
