@@ -250,4 +250,3 @@ initializeModules().catch(e=>{
   toast('⚠ startup: '+(e.message||'gagal'),6000);
 });
 
-if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
