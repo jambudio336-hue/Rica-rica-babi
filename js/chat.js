@@ -6,7 +6,7 @@ const stream=$('#stream'),input=$('#input'),send=$('#btnSend'),attbar=$('#attbar
 export const hist=[];
 let atts=[],abort=null,busy=false,model=S.get('model','')||null;
 
-export function setModel(id,name){model=id;$('#btnModel').textContent=name||'pilih model'}
+export function setModel(id,name){model=id;S.set('model',id);$('#btnModel').textContent=name||'pilih model'}
 export const getModel=()=>model;
 
 function scroll(){requestAnimationFrame(()=>stream.scrollTop=stream.scrollHeight)}
