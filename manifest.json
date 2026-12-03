@@ -1,25 +1,15 @@
 {
-  "name": "DarkK1pL4Y AI",
+  "name": "DarkK1pL4Y Ai",
   "short_name": "DarkK1pL4Y",
-  "description": "Asisten AI uncensored offline + cloud, Agen Kiplay, canvas, OSINT, dracin.",
-  "id": "/",
+  "description": "Mesin kecerdasan gelap tanpa filter. Chat, canvas, agent suara, tools, build APK.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "display_override": ["standalone", "fullscreen"],
   "orientation": "portrait",
-  "background_color": "#07060a",
-  "theme_color": "#0b0810",
-  "lang": "id",
-  "dir": "ltr",
-  "categories": ["productivity", "developer", "utilities"],
+  "background_color": "#070506",
+  "theme_color": "#0a0507",
   "icons": [
     { "src": "samsu.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },
-    { "src": "samsu.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
-    { "src": "samsu.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
-  ],
-  "shortcuts": [
-    { "name": "Agen Kiplay", "url": "./?agent=1" },
-    { "name": "Tools", "url": "./?tools=1" }
+    { "src": "samsu.png", "sizes": "512x512", "type": "image/png", "purpose": "any maskable" }
   ]
 }
