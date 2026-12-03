@@ -29,17 +29,41 @@ const PANELS={
     };
   }),
 
-  keys:()=>sheet('API KEY',`<div class="hint">Key disimpan lokal di HP lo, nggak dikirim ke mana-mana selain provider tujuan. Kosongkan untuk pakai key bawaan.</div>
-    <input id="kIn" placeholder="sk-or-v1-… / sk-… / key provider lain" value="${esc(cfg().apiKey)}">
-    <input id="bIn" placeholder="base URL (opsional) — https://openrouter.ai/api/v1" value="${esc(cfg().base)}">
-    <div class="row"><span class="dot ${cfg().apiKey?'live':''}"></span><span class="n">status</span></div>
+  keys:()=>sheet('API KEY',`<div class="hint">Key disimpan lokal di HP. Jangan masukkan key ke source code publik. Base URL OpenRouter: https://openrouter.ai/api/v1</div>
+    <input id="kIn" type="password" autocomplete="off" placeholder="sk-or-v1-…" value="${esc(cfg().apiKey)}">
+    <input id="bIn" type="url" placeholder="https://openrouter.ai/api/v1" value="${esc(cfg().base||'https://openrouter.ai/api/v1')}">
+    <div class="row"><span class="dot ${cfg().apiKey?'live':''}"></span><span class="n" id="kStatus">${cfg().apiKey?'key tersimpan lokal':'API key belum diisi'}</span></div>
     <button class="btn" id="kSave">SIMPAN</button>
-    <button class="btn ghost" id="kDel">hapus key</button>`,()=>{
+    <button class="btn ghost" id="kTest">TEST KONEKSI</button>
+    <button class="btn ghost" id="kDel">HAPUS KEY</button>`,()=>{
     $('#kSave').onclick=()=>{
-      S.set('apiKey',$('#kIn').value.trim());S.set('base',$('#bIn').value.trim());
-      toast('tersimpan');close();refreshStatus();
+      const token=$('#kIn').value.trim().replace(/^Bearer\s+/i,'');
+      const url=$('#bIn').value.trim().replace(/\/+$/,'');
+      if(!token)return toast('isi API key OpenRouter dulu');
+      if(!/^https:\/\//i.test(url))return toast('Base URL harus HTTPS');
+      S.set('apiKey',token);S.set('base',url);
+      $('#kStatus').textContent='key tersimpan lokal';
+      toast('API key dan Base URL disimpan');refreshStatus();
     };
-    $('#kDel').onclick=()=>{S.del('apiKey');S.del('base');toast('dihapus');close();refreshStatus()};
+    $('#kTest').onclick=async()=>{
+      const token=$('#kIn').value.trim().replace(/^Bearer\s+/i,'');
+      const url=$('#bIn').value.trim().replace(/\/+$/,'');
+      if(!token)return toast('isi API key dulu');
+      if(!/^https:\/\//i.test(url))return toast('Base URL harus HTTPS');
+      S.set('apiKey',token);S.set('base',url);
+      $('#kStatus').textContent='menguji koneksi…';
+      const btn=$('#kTest');btn.disabled=true;
+      try{
+        const a=await import('./ai.js');
+        const result=await a.testConnection();
+        $('#kStatus').textContent='TERHUBUNG · '+result.count+' model tersedia';
+        toast('OpenRouter terhubung · '+result.count+' model',4000);refreshStatus();
+      }catch(e){
+        $('#kStatus').textContent='GAGAL · '+e.message;
+        toast(e.message,6000);
+      }finally{btn.disabled=false}
+    };
+    $('#kDel').onclick=()=>{S.del('apiKey');S.del('base');$('#kIn').value='';$('#kStatus').textContent='API key dihapus';toast('key lokal dihapus');refreshStatus()};
   }),
 
   sholat:()=>sheet('WAKTU SHOLAT',`<div class="hint">Ambil lokasi buat jadwal harian. Notifikasi butuh izin.</div>
