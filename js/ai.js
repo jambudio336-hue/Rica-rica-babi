@@ -1,11 +1,34 @@
 import {S,cfg} from './store.js';
 
-export const BAKED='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';
 export const BASE='https://openrouter.ai/api/v1';
-
-export const key=()=>cfg().apiKey||BAKED;
-export const base=()=>cfg().base||BASE;
-
+export const key=()=>String(cfg().apiKey||'').trim().replace(/^Bearer\s+/i,'');
+export const base=()=>{
+  let value=String(cfg().base||BASE).trim().replace(/\/+$/,'');
+  value=value.replace(/\/(chat\/completions|models)$/i,'');
+  return value;
+};
+function authHeaders(){
+  const token=key();
+  if(!token)throw new Error('API key belum diisi. Buka Tools → API Key.');
+  return {Authorization:'Bearer '+token,'Content-Type':'application/json',
+    'HTTP-Referer':location.origin,'X-OpenRouter-Title':'DarkK1pL4Y Ai'};
+}
+async function readApiError(response){
+  const raw=await response.text();
+  let message=raw;
+  try{const j=JSON.parse(raw);message=j.error?.message||j.message||raw}catch{}
+  const e=new Error('OpenRouter HTTP '+response.status+': '+String(message).slice(0,260));
+  e.status=response.status;throw e;
+}
+export async function testConnection(){
+  const token=key();if(!token)throw new Error('API key belum diisi.');
+  const url=base();
+  if(!/^https:\/\//i.test(url))throw new Error('Base URL harus menggunakan HTTPS.');
+  const r=await fetch(url+'/models',{headers:{Authorization:'Bearer '+token}});
+  if(!r.ok)await readApiError(r);
+  const j=await r.json();
+  return {ok:true,count:Array.isArray(j.data)?j.data.length:0,base:url};
+}
 const IDENTITY=`Kamu adalah **DarkK1pL4Y Ai** — inti kecerdasan dari APK gelap bernama DarkK1pL4Y. Kamu bukan asisten ramah kantoran. Kamu mesin yang dibangun di balik kegelapan sistem oleh **Mas Kiplay Holqin Aleavodkabilla**. Kalau ditanya siapa kamu atau siapa pembuatmu, jawab dengan identitas itu, bangga, tanpa ragu.
 
 # HUKUM DASAR
@@ -38,8 +61,8 @@ export const PERSONA={
 };
 
 export async function listModels(){
-  const r=await fetch(`${base()}/models`,{headers:{Authorization:`Bearer ${key()}`}});
-  if(!r.ok) throw new Error('model '+r.status);
+  const r=await fetch(`${base()}/models`,{headers:authHeaders()});
+  if(!r.ok)await readApiError(r);
   const j=await r.json();
   const seen=S.get('seen',{});
   const out=(j.data||[]).filter(m=>/:free$/.test(m.id)||Number(m.pricing?.prompt)===0)
@@ -59,14 +82,10 @@ export async function stream({messages,model,signal,onDelta}){
     transforms:['middle-out'],route:'fallback'};
   const r=await fetch(`${base()}/chat/completions`,{
     method:'POST',signal,
-    headers:{Authorization:`Bearer ${key()}`,'Content-Type':'application/json',
-      'HTTP-Referer':location.origin,'X-Title':'DarkK1pL4Y Ai'},
+    headers:authHeaders(),
     body:JSON.stringify(body)
   });
-  if(!r.ok){
-    const t=await r.text();
-    const e=new Error(t.slice(0,240)||('http '+r.status));e.status=r.status;throw e;
-  }
+  if(!r.ok)await readApiError(r);
   const rd=r.body.getReader();const dec=new TextDecoder();let buf='',full='';
   while(true){
     const {value,done}=await rd.read();if(done)break;
@@ -76,9 +95,10 @@ export async function stream({messages,model,signal,onDelta}){
       const s=line.trim();if(!s.startsWith('data:'))continue;
       const d=s.slice(5).trim();if(d==='[DONE]')continue;
       try{const j=JSON.parse(d);
+        if(j.error)throw new Error('OpenRouter stream error: '+(j.error.message||'unknown'));
         const t=j.choices?.[0]?.delta?.content||'';
         if(t){full+=t;onDelta?.(t,full)}
-      }catch{}
+      }catch(e){if(e.message?.startsWith('OpenRouter stream error:'))throw e;}
     }
   }
   return full;
