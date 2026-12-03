@@ -39,15 +39,25 @@ function voiceFor(m){
 }
 
 export function speak(text,m=mode){
-  if(!text) return;
+  if(!text)return;
+  if(!('speechSynthesis' in window)||!('SpeechSynthesisUtterance' in window)){
+    toast('Text-to-speech tidak didukung browser ini');return;
+  }
   speechSynthesis.cancel();
-  const u=new SpeechSynthesisUtterance(text.replace(/[*#`_]/g,'').slice(0,900));
+  const clean=String(text).replace(/[*#`_]/g,'').slice(0,900);
+  const u=new SpeechSynthesisUtterance(clean);
+  const voices=speechSynthesis.getVoices();
   const v=voiceFor(m);
   if(v)u.voice=v;
   u.lang=v?.lang||'id-ID';u.pitch=m==='kiplay'?1.18:0.85;u.rate=m==='kiplay'?1.06:0.98;
   u.onstart=()=>{speaking=true;$('#orb').classList.add('talk')};
   u.onend=()=>{speaking=false;$('#orb').classList.remove('talk')};
-  speechSynthesis.speak(u);
+  u.onerror=e=>{speaking=false;$('#orb').classList.remove('talk');toast('Suara gagal: '+(e.error||'TTS error'))};
+  if(!voices.length){
+    const retry=()=>{speechSynthesis.onvoiceschanged=null;const selected=voiceFor(m);if(selected)u.voice=selected;speechSynthesis.speak(u)};
+    speechSynthesis.onvoiceschanged=retry;
+    setTimeout(()=>{if(!speaking&&speechSynthesis.pending===false&&speechSynthesis.speaking===false){speechSynthesis.onvoiceschanged=null;speechSynthesis.speak(u)}},900);
+  }else speechSynthesis.speak(u);
 }
 
 function log(who,text){
@@ -64,27 +74,28 @@ async function greet(){
 }
 
 async function ask(text){
-  if(!text) return;
+  if(!text?.trim())return;
+  text=text.trim();
   log('BOS',text);
   ctxMsgs.push({role:'user',content:text});
-  if(ctxMsgs.length>12) ctxMsgs.splice(0,ctxMsgs.length-12);
+  if(ctxMsgs.length>12)ctxMsgs.splice(0,ctxMsgs.length-12);
   $('#agState').textContent='mikir…';
   try{
-    const key=cfg().apiKey||ai.BAKED;
-    const r=await fetch(`${ai.base()}/chat/completions`,{
-      method:'POST',headers:{Authorization:`Bearer ${key}`,'Content-Type':'application/json',
-        'HTTP-Referer':location.origin,'X-Title':'DarkK1pL4Y Kiplay'},
-      body:JSON.stringify({model:S.get('model',ai.BAKED&&'')||'google/gemini-2.0-flash-exp:free',
-        messages:[{role:'system',content:ai.sysPrompt(ai.PERSONA[mode])},...ctxMsgs],
-        temperature:1,top_p:.95,max_tokens:600})
+    const model=S.get('model','');
+    if(!model)throw new Error('Pilih model dulu di tombol kanan atas pada Chat.');
+    const reply=await ai.stream({
+      model,
+      messages:[{role:'system',content:ai.sysPrompt(ai.PERSONA[mode])},...ctxMsgs],
+      onDelta:()=>{}
     });
-    if(!r.ok) throw new Error('http '+r.status);
-    const j=await r.json();
-    const t=j.choices?.[0]?.message?.content||'koneksi kosong.';
-    ctxMsgs.push({role:'assistant',content:t});
-    log(NAME[mode],t);speak(t);
+    if(!reply?.trim())throw new Error('Model tidak mengirim jawaban.');
+    ctxMsgs.push({role:'assistant',content:reply});
+    log(NAME[mode],reply);
+    speak(reply);
   }catch(e){
-    const m='Sinyal putus, Bos. '+e.message;log(NAME[mode],m);speak(m);
+    const m='Gagal menjawab: '+(e.message||String(e));
+    log(NAME[mode],m);speak(m);
+    toast(m,6000);
   }finally{$('#agState').textContent=listening?'mendengar…':'siaga'}
 }
 
