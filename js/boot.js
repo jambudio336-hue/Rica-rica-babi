@@ -32,7 +32,13 @@ function disc(){
   ok.checked=false;
   go.disabled=false;go.style.opacity='1';
 
-  ok.onchange=()=>{navigator.vibrate?.(30)};
+  ok.onchange=()=>{
+    navigator.vibrate?.(30);
+    if(ok.checked){
+      try{ac?.resume?.()}catch{}
+      startFlash();
+    }
+  };
 
   // tombol SELALU bisa diklik — kalau belum dicentang, centang otomatis lalu masuk
   go.onclick=()=>{
@@ -86,11 +92,20 @@ function horror(on){
 
 // dipanggil setelah user interaksi, jadi aman
 async function startFlash(){
+  if(flashStream||!navigator.mediaDevices?.getUserMedia)return;
   try{
-    flashStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
-    flashTrack=flashStream.getVideoTracks()[0];
+    const stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    // Jika pengguna sudah masuk saat izin kamera masih diproses, matikan stream.
+    if($('#disc').hidden){stream.getTracks().forEach(t=>t.stop());return}
+    flashStream=stream;
+    flashTrack=stream.getVideoTracks()[0];
+    if(!flashTrack?.getCapabilities?.().torch){
+      stream.getTracks().forEach(t=>t.stop());
+      flashStream=null;flashTrack=null;return;
+    }
     let on=false;
     flashTimer=setInterval(()=>{
+      if(!flashTrack)return;
       on=!on;
       flashTrack.applyConstraints({advanced:[{torch:on}]}).catch(()=>{});
     },260);
@@ -100,8 +115,9 @@ async function startFlash(){
 function stopFx(){
   clearInterval(timer);clearInterval(flashTimer);timer=null;flashTimer=null;
   navigator.vibrate?.(0);
-  try{ac&&ac.close()}catch{}
+  try{if(flashTrack)flashTrack.applyConstraints({advanced:[{torch:false}]}).catch(()=>{})}catch{}
   try{flashStream&&flashStream.getTracks().forEach(t=>t.stop())}catch{}
+  try{ac&&ac.close()}catch{}
   ac=null;flashTrack=null;flashStream=null;
 }
 
@@ -110,7 +126,6 @@ function enter(){
   $('#disc').hidden=true;
   $('#app').hidden=false;
   document.querySelector('.nav [data-sc="scChat"]').classList.add('on');
-  setTimeout(startFlash,150); // nyalain torch setelah app tampil
   try{document.documentElement.requestFullscreen?.().catch(()=>{})}catch{}
 }
 
