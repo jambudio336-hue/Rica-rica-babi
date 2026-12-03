@@ -1,69 +1,82 @@
-import { artifacts } from "./md.js";
+import {$,esc,toast} from './store.js';
 
-const wrap = document.getElementById("cvWrap");
-const frame = document.getElementById("cvFrame");
-const codeEl = document.getElementById("cvCode");
-const filesEl = document.getElementById("cvFiles");
-const body = document.getElementById("cvBody");
-let files = [], current = null;
+let files={},cur=null;
 
-export function open(src) {
-  files = artifacts(src);
-  if (!files.length) return false;
-  render();
-  wrap.classList.add("on");
-  return true;
-}
-export function close() { wrap.classList.remove("on"); frame.srcdoc = ""; }
-export function isOpen() { return wrap.classList.contains("on"); }
-
-function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;"); }
-
-function bundle() {
-  const byPath = Object.fromEntries(files.map(f => [f.path, f.code]));
-  let html = byPath["index.html"] || "";
-  if (!html) {
-    const css = files.filter(f => /\.css$/.test(f.path)).map(f => f.code).join("\n");
-    const js = files.filter(f => /\.js$/.test(f.path)).map(f => f.code).join("\n");
-    const bodyHtml = files.filter(f => /\.html?$/.test(f.path)).map(f => f.code).join("\n");
-    html = `<!doctype html><meta charset="utf-8"><style>${css}</style>${bodyHtml}<script>${js}<\/script>`;
-  } else {
-    html = html
-      .replace(/<link[^>]+href="([^"]+\.css)"[^>]*>/g, (m, p) => `<style>${byPath[p.replace(/^\.?\//, "")] || ""}</style>`)
-      .replace(/<script[^>]+src="([^"]+\.js)"[^>]*><\/script>/g, (m, p) => `<script>${byPath[p.replace(/^\.?\//, "")] || ""}<\/script>`);
+export function extract(text){
+  const fs={};
+  const re=/```(\w+)?\n([\s\S]*?)```/g;let m,i=0;
+  while((m=re.exec(text))){
+    const body=m[2];
+    const named=body.match(/^\s*(?:\/\/|#|<!--)\s*([\w./-]+\.[a-z0-9]{1,6})\s*(?:-->)?\s*\n/i);
+    const name=named?named[1]:`file-${++i}.${ext(m[1])}`;
+    fs[name]=named?body.slice(named[0].length):body;
   }
-  return html;
+  return fs;
+}
+const ext=l=>({html:'html',javascript:'js',js:'js',css:'css',python:'py',py:'py',json:'json',bash:'sh',sh:'sh',typescript:'ts',jsx:'jsx',tsx:'tsx'}[l]||'txt');
+
+export function open(text){
+  const fs=extract(text);
+  const keys=Object.keys(fs);
+  if(!keys.length){toast('nggak ada blok kode di balasan itu');return}
+  files=fs;cur=keys[0];
+  const idx=keys.find(k=>/index\.html$|main\.html$/.test(k))||keys[0];
+  cur=idx;
+  renderTree(keys);
+  $('#cvInfo').textContent=`${keys.length} file · ${keys.join(' · ').slice(0,90)}`;
+  run();
+  document.querySelector('.nav [data-sc="scCanvas"]').click();
 }
 
-function render() {
-  frame.srcdoc = bundle();
-  filesEl.textContent = files.map(f => f.path).join("  ·  ");
-  select(files[0].path);
-  body.classList.remove("code");
-  document.querySelectorAll("[data-cv]").forEach(t => t.classList.toggle("on", t.dataset.cv === "prev"));
+function renderTree(keys){
+  $('#cvCode').innerHTML=keys.map(k=>
+    `<a href="#" data-f="${esc(k)}" style="color:${k===cur?'#ff6a6a':'#8d7679'};display:block;padding:3px 0">${esc(k)}</a>`).join('');
+  $('#cvCode').querySelectorAll('[data-f]').forEach(a=>a.onclick=e=>{
+    e.preventDefault();cur=a.dataset.f;renderTree(keys);run();
+  });
 }
 
-function select(path) {
-  current = path;
-  const f = files.find(x => x.path === path);
-  codeEl.textContent = f ? f.code : "";
+function run(){
+  const html=files['index.html']||files[cur];
+  if(!html||!cur) return;
+  if(/\.html?$/.test(cur)||files['index.html']){
+    let doc=files['index.html']||'<!DOCTYPE html><html><body></body></html>';
+    doc=doc.replace(/<link[^>]+href="([^"]+\.css)"[^>]*>/g,(m,p)=>{
+      const k=Object.keys(files).find(f=>f.endsWith(p.replace('./','')));
+      return k?`<style>${files[k]}</style>`:m;
+    });
+    doc=doc.replace(/<script[^>]+src="([^"]+\.js)"[^>]*><\/script>/g,(m,p)=>{
+      const k=Object.keys(files).find(f=>f.endsWith(p.replace('./','')));
+      return k?`<script>${files[k]}<\/script>`:m;
+    });
+    $('#cvFrame').srcdoc=doc;
+    document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.pane==='prev'));
+    document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='panePrev'));
+  }else{
+    showCode();
+  }
+}
+function showCode(){
+  $('#cvCode').textContent=files[cur]||'';
+  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.pane==='code'));
+  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='paneCode'));
 }
 
-document.querySelectorAll("[data-cv]").forEach(t => t.addEventListener("click", () => {
-  document.querySelectorAll("[data-cv]").forEach(x => x.classList.toggle("on", x === t));
-  body.classList.toggle("code", t.dataset.cv === "code");
-}));
-
-document.getElementById("cvClose").addEventListener("click", close);
-document.getElementById("cvOpen").addEventListener("click", () => {
-  const w = window.open("", "_blank");
-  if (w) { w.document.write(bundle()); w.document.close(); }
-});
-document.getElementById("cvDownload").addEventListener("click", () => {
-  const html = bundle();
-  const blob = new Blob([html], { type: "text/html" });
-  const a = document.createElement("a");
-  a.href = URL.createObjectURL(blob);
-  a.download = "darkk1p4y-artifact.html";
-  a.click(); URL.revokeObjectURL(a.href);
-});
+export function init(){
+  document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
+    document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));
+    document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='pane'+t.dataset.pane.replace(/^\w/,c=>c.toUpperCase())));
+    if(t.dataset.pane==='code')showCode();
+  });
+  $('#cvRun').onclick=run;
+  $('#cvCopy').onclick=()=>{navigator.clipboard.writeText(files[cur]||'');toast('file disalin')};
+  $('#cvZip').onclick=async()=>{
+    if(!Object.keys(files).length)return toast('kosong');
+    const {default:JSZip}=await import('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');
+    const z=new JSZip();
+    Object.entries(files).forEach(([k,v])=>z.file(k,v));
+    const b=await z.generateAsync({type:'blob'});
+    const a=document.createElement('a');a.href=URL.createObjectURL(b);
+    a.download='darkk1pl4y-artefak.zip';a.click();toast('zip dibuat');
+  };
+}
