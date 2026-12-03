@@ -161,6 +161,30 @@
 <div class="sheet" id="sheet" hidden><div class="sheet-in"><div class="sheet-h"><b id="sheetT"></b><button class="ico" id="sheetX">✕</button></div><div id="sheetB"></div></div></div>
 <div class="toast" id="toast" hidden></div>
 
+<script>
+(function(){
+  window.__DK_BOOT_READY__ = false;
+  window.__DK_BOOT_ERROR__ = '';
+  window.addEventListener('error', function(e){
+    window.__DK_BOOT_ERROR__ = e.message || (e.target && e.target.src ? 'Gagal memuat ' + e.target.src : 'JavaScript error');
+  }, true);
+  window.addEventListener('unhandledrejection', function(e){
+    window.__DK_BOOT_ERROR__ = e.reason && e.reason.message ? e.reason.message : String(e.reason || 'promise error');
+  });
+  setTimeout(function(){
+    if(window.__DK_BOOT_READY__) return;
+    var splash=document.getElementById('splash');
+    var message=window.__DK_BOOT_ERROR__ || 'js/boot.js atau salah satu modul gagal dimuat';
+    if(splash){
+      splash.innerHTML='<div style="max-width:320px;padding:24px;text-align:center;color:#f2e9e9;font:14px system-ui"><b style="color:#ff6670">STARTUP GAGAL</b><p style="line-height:1.5">Aplikasi tidak menerima sinyal boot.</p><pre id="bootDiag" style="white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;color:#ff9a9f;background:#16090b;padding:12px;border-radius:8px;font-size:11px"></pre><button id="bootReload" style="margin-top:12px;padding:12px 18px;border-radius:9px;background:#c3101a;color:#000;font-weight:800">MUAT ULANG</button></div>';
+      var diag=document.getElementById('bootDiag');
+      if(diag) diag.textContent=message;
+      var reload=document.getElementById('bootReload');
+      if(reload) reload.onclick=function(){location.reload()};
+    }
+  },7000);
+})();
+</script>
 <script type="module" src="js/boot.js"></script>
 </body>
 </html>
