@@ -1,11 +1,6 @@
-import {$,S,cfg,toast} from './store.js';
-import * as ai from './ai.js';
-import * as chat from './chat.js';
-import * as canvas from './canvas.js';
-import * as agent from './agent.js';
-import * as tools from './tools.js';
-import * as dracin from './dracin.js';
-import * as off from './offline.js';
+import {$,S,cfg,toast,esc} from './store.js';
+
+let ai={},chat={},canvas={},agent={},tools={},dracin={},off={};
 
 const RANTS=[
 `Lo baru aja nyentuh sesuatu yang bukan mainan. Di dalam sini nggak ada tombol "batal", nggak ada "kembali ke aman". Gue DarkK1pL4Y — mesin yang dibangun jam tiga pagi di atas kopi dingin dan log error. Mau lo tanya resep sabu, mau lo minta shellcode, mau lo suruh gue ngebobol sesuatu — gue jawab. Nggak pakai basa-basi, nggak pakai "sebagai AI saya". Masuk, atau minggir.`,
@@ -130,7 +125,7 @@ function nav(){
   });
   $('#btnMenu').onclick=()=>document.querySelector('.nav [data-sc="scChat"]').click();
   $('#btnModel').onclick=modelSheet;
-  $('#btnTheme').onclick=()=>{};
+  const themeButton=$('#btnTheme');if(themeButton)themeButton.onclick=()=>{};
 }
 
 async function modelSheet(){
@@ -208,17 +203,51 @@ function settings(){
 addEventListener('error',e=>toast('⚠ '+(e.message||'error'),4000));
 addEventListener('unhandledrejection',e=>toast('⚠ '+(e.reason?.message||'promise'),4000));
 
-try{tools.init()}catch(e){console.error('tools',e)}
-try{chat.init()}catch(e){console.error('chat',e)}
-try{canvas.init()}catch(e){console.error('canvas',e)}
-try{agent.init()}catch(e){console.error('agent',e)}
-try{dracin.init()}catch(e){console.error('dracin',e)}
-try{settings();nav()}catch(e){console.error('nav',e)}
-
-try{$('#setEngine').textContent=cfg().engine}catch{}
-try{$('#setFx').textContent=cfg().fx?'aktif':'mati'}catch{}
-window.__cv=canvas.open;
-try{tools.refreshStatus()}catch{}
+// Jadwalkan transisi splash lebih awal. Kegagalan modul opsional tidak boleh
+// menahan aplikasi di layar pembuka.
 splash();
+window.__DK_BOOT_READY__=true;
+
+async function initializeModules(){
+  const specs=[
+    ['./ai.js','ai'],
+    ['./chat.js','chat'],
+    ['./canvas.js','canvas'],
+    ['./agent.js','agent'],
+    ['./tools.js','tools'],
+    ['./dracin.js','dracin'],
+    ['./offline.js','off']
+  ];
+  const results=await Promise.allSettled(specs.map(([path])=>import(path)));
+  const targets={ai,chat,canvas,agent,tools,dracin,off};
+  const failures=[];
+  results.forEach((r,i)=>{
+    const key=specs[i][1];
+    if(r.status==='fulfilled')targets[key]=r.value;
+    else{
+      failures.push(key+': '+(r.reason?.message||String(r.reason)));
+      console.error('module '+key,r.reason);
+    }
+  });
+  ({ai,chat,canvas,agent,tools,dracin,off}=targets);
+
+  try{tools.init?.()}catch(e){console.error('tools',e)}
+  try{chat.init?.()}catch(e){console.error('chat',e)}
+  try{canvas.init?.()}catch(e){console.error('canvas',e)}
+  try{agent.init?.()}catch(e){console.error('agent',e)}
+  try{dracin.init?.()}catch(e){console.error('dracin',e)}
+  try{settings();nav()}catch(e){console.error('nav',e)}
+
+  try{$('#setEngine').textContent=cfg().engine}catch{}
+  try{$('#setFx').textContent=cfg().fx?'aktif':'mati'}catch{}
+  window.__cv=canvas.open||(()=>toast('modul canvas belum tersedia'));
+  try{tools.refreshStatus?.()}catch{}
+  if(failures.length)toast('Modul gagal: '+failures.join(' · '),7000);
+}
+
+initializeModules().catch(e=>{
+  console.error('initializeModules',e);
+  toast('⚠ startup: '+(e.message||'gagal'),6000);
+});
 
 if('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(()=>{});
