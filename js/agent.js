@@ -1,206 +1,149 @@
-import { sysPrompt } from "./config.js";
-import { settings, memory, saveSettings } from "./store.js";
-import * as net from "./net.js";
+import {$,cfg,S,toast} from './store.js';
+import * as ai from './ai.js';
 
-const el = id => document.getElementById(id);
-const agent = el("agent"), log = el("agLog"), state = el("agState");
-let recog = null, listening = false, speaking = false, hist = [], busy = false, greetDone = false;
+let mode='kiplay',rec=null,listening=false,ctx=null,torchStream=null,ctxMsgs=[],speaking=false;
 
-/* ---------- suara ---------- */
-let voices = [];
-function loadVoices() { voices = speechSynthesis.getVoices(); }
-speechSynthesis.onvoiceschanged = loadVoices;
-loadVoices();
+const NAME={kiplay:'AGEN KIPLAY',cyber:'MAS KIPLAY CYBER'};
 
-function pickVoice() {
-  if (!voices.length) loadVoices();
-  const id = voices.filter(v => /id[-_]ID/i.test(v.lang));
-  const prefer = ["Damayanti", "Google Bahasa Indonesia", "Gadis", "Andika", "female"];
-  for (const p of prefer) {
-    const v = id.find(x => x.name.toLowerCase().includes(p.toLowerCase()));
-    if (v) return v;
-  }
-  return id[0] || voices.find(v => /id/i.test(v.lang)) || voices[0] || null;
+function fire(){
+  const c=$('#fire'),g=c.getContext('2d');
+  const rs=()=>{c.width=c.offsetWidth;c.height=c.offsetHeight};
+  rs();addEventListener('resize',rs);
+  const P=[];
+  (function loop(){
+    g.clearRect(0,0,c.width,c.height);
+    if(P.length<130)P.push({x:Math.random()*c.width,y:c.height+10,r:6+Math.random()*26,
+      v:1+Math.random()*2.6,d:Math.random()*.05-.025,l:1});
+    for(let i=P.length-1;i>=0;i--){
+      const p=P[i];p.y-=p.v;p.x+=p.d;p.l-=.011;p.r*=.995;
+      if(p.l<=0){P.splice(i,1);continue}
+      const gr=g.createRadialGradient(p.x,p.y,0,p.x,p.y,p.r);
+      gr.addColorStop(0,`rgba(255,${170+Math.random()*60|0},60,${p.l*.7})`);
+      gr.addColorStop(.5,`rgba(200,40,10,${p.l*.35})`);
+      gr.addColorStop(1,'rgba(60,0,0,0)');
+      g.fillStyle=gr;g.beginPath();g.arc(p.x,p.y,p.r,0,7);g.fill();
+    }
+    requestAnimationFrame(loop);
+  })();
 }
 
-export function say(text, force) {
-  if (!settings.speak && !force) return;
+function voiceFor(m){
+  const vs=speechSynthesis.getVoices();
+  const set=S.get('voice','');
+  if(set){const v=vs.find(v=>v.voiceURI===set);if(v)return v}
+  const id=vs.filter(v=>/^id|indonesia/i.test(v.lang));
+  const pick=m==='kiplay'
+    ? id.find(v=>/female|wanita|perempuan|damayanti|gadis|andika/i.test(v.name))||id[0]
+    : id.find(v=>/male|pria|laki|ardi/i.test(v.name))||id[1]||id[0];
+  return pick||vs[0];
+}
+
+export function speak(text,m=mode){
+  if(!text) return;
   speechSynthesis.cancel();
-  const clean = text.replace(/```[\s\S]*?```/g, " kode sudah dikirim di layar ").replace(/[*_#>`]/g, "").slice(0, 460);
-  const u = new SpeechSynthesisUtterance(clean);
-  const v = pickVoice();
-  if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "id-ID";
-  u.rate = 1.02; u.pitch = 1.16; u.volume = 1;
-  u.onstart = () => { speaking = true; state.textContent = "berbicara"; state.classList.add("live"); };
-  u.onend = () => { speaking = false; state.textContent = "siaga"; state.classList.remove("live"); };
+  const u=new SpeechSynthesisUtterance(text.replace(/[*#`_]/g,'').slice(0,900));
+  const v=voiceFor(m);
+  if(v)u.voice=v;
+  u.lang=v?.lang||'id-ID';u.pitch=m==='kiplay'?1.18:0.85;u.rate=m==='kiplay'?1.06:0.98;
+  u.onstart=()=>{speaking=true;$('#orb').classList.add('talk')};
+  u.onend=()=>{speaking=false;$('#orb').classList.remove('talk')};
   speechSynthesis.speak(u);
 }
 
-/* ---------- api bunyi ---------- */
-function beep(f = 520, d = 0.06) {
-  try {
-    const a = new (window.AudioContext || window.webkitAudioContext)();
-    const o = a.createOscillator(), g = a.createGain();
-    o.frequency.value = f; o.type = "triangle"; o.connect(g); g.connect(a.destination);
-    g.gain.setValueAtTime(0.06, a.currentTime);
-    g.gain.exponentialRampToValueAtTime(0.0001, a.currentTime + d);
-    o.start(); o.stop(a.currentTime + d);
-  } catch {}
+function log(who,text){
+  const d=document.createElement('div');d.className='line';
+  d.innerHTML=`<b>${who}</b>${text.replace(/[<>]/g,'')}`;
+  $('#agentLog').appendChild(d);$('#agentLog').scrollTop=1e6;
 }
 
-/* ---------- api ---------- */
-async function ask(text) {
-  if (busy) return;
-  busy = true;
-  state.textContent = "berpikir"; state.classList.add("live");
-  add("u", text);
-  hist.push({ role: "user", content: text });
-  const node = add("k", "");
-  const sys = sysPrompt({ mode: "kiplay", memory });
-  let acc = "";
-
-  const onTok = t => { acc += t; node.innerHTML = fmt(acc); log.scrollTop = log.scrollHeight; };
-  try {
-    if (settings.engine === "local") {
-      const { run, loaded } = await import("./local.js");
-      if (!loaded()) throw new Error("Model lokal belum dimuat. Buka Setelan → Model Offline.");
-      await run(sys, hist, onTok);
-    } else {
-      await net.stream(net.msgs(sys, hist.slice(-12)), {}, onTok, () => {}, e => { throw e; });
-    }
-    hist.push({ role: "assistant", content: acc });
-    say(acc);
-  } catch (e) {
-    node.innerHTML = `<i style="opacity:.8">⚠ ${e.message}</i>`;
-  } finally {
-    busy = false; state.textContent = "siaga"; state.classList.remove("live");
-  }
+async function greet(){
+  const g=mode==='kiplay'
+    ? 'Selamat datang Tuan Boss. Jumpa lagi bersama saya, Agen Kiplay Intelegent. Ada yang mau ditanyakan, Bos?'
+    : 'Nah, lu dateng lagi. Gue Mas Kiplay, Agent Cyber. Mau ngapain hari ini? Langsung aja.';
+  log(NAME[mode],g);speak(g);
 }
 
-function fmt(s) {
-  return s.replace(/&/g, "&amp;").replace(/</g, "&lt;")
-    .replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>")
-    .replace(/`([^`]+)`/g, "<code>$1</code>")
-    .replace(/\n/g, "<br>");
-}
-function add(who, text) {
-  const d = document.createElement("div");
-  d.className = "ag-msg " + who;
-  d.innerHTML = fmt(text);
-  log.appendChild(d);
-  log.scrollTop = log.scrollHeight;
-  return d;
-}
-
-/* ---------- speech recognition ---------- */
-function startRecog() {
-  const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  if (!SR) { el("agState").textContent = "mic tidak didukung"; return; }
-  if (!recog) {
-    recog = new SR();
-    recog.lang = "id-ID"; recog.continuous = true; recog.interimResults = true;
-    recog.onresult = e => {
-      let fin = "", inter = "";
-      for (let i = e.resultIndex; i < e.results.length; i++) {
-        const t = e.results[i][0].transcript;
-        if (e.results[i].isFinal) fin += t; else inter += t;
-      }
-      el("agText").value = (fin || inter).trim();
-      if (fin.trim()) { const q = fin.trim(); el("agText").value = ""; ask(q); }
-    };
-    recog.onend = () => { if (listening) try { recog.start(); } catch {} };
-    recog.onerror = () => { listening = false; el("agMic").classList.remove("on"); };
-  }
-  listening = true;
-  el("agMic").classList.add("on");
-  state.textContent = "mendengar";
-  try { recog.start(); } catch {}
-  beep(660);
-}
-function stopRecog() {
-  listening = false;
-  el("agMic").classList.remove("on");
-  try { recog?.stop(); } catch {}
-  state.textContent = "siaga";
+async function ask(text){
+  if(!text) return;
+  log('BOS',text);
+  ctxMsgs.push({role:'user',content:text});
+  if(ctxMsgs.length>12) ctxMsgs.splice(0,ctxMsgs.length-12);
+  $('#agState').textContent='mikir…';
+  try{
+    const key=cfg().apiKey||ai.BAKED;
+    const r=await fetch(`${ai.base()}/chat/completions`,{
+      method:'POST',headers:{Authorization:`Bearer ${key}`,'Content-Type':'application/json',
+        'HTTP-Referer':location.origin,'X-Title':'DarkK1pL4Y Kiplay'},
+      body:JSON.stringify({model:S.get('model',ai.BAKED&&'')||'google/gemini-2.0-flash-exp:free',
+        messages:[{role:'system',content:ai.sysPrompt(ai.PERSONA[mode])},...ctxMsgs],
+        temperature:1,top_p:.95,max_tokens:600})
+    });
+    if(!r.ok) throw new Error('http '+r.status);
+    const j=await r.json();
+    const t=j.choices?.[0]?.message?.content||'koneksi kosong.';
+    ctxMsgs.push({role:'assistant',content:t});
+    log(NAME[mode],t);speak(t);
+  }catch(e){
+    const m='Sinyal putus, Bos. '+e.message;log(NAME[mode],m);speak(m);
+  }finally{$('#agState').textContent=listening?'mendengar…':'siaga'}
 }
 
-/* ---------- api publik ---------- */
-export function open() {
-  agent.classList.add("on");
-  startFire();
-  if (!greetDone) {
-    greetDone = true;
-    setTimeout(() => {
-      const g = "Selamat datang Tuan Boss. Jumpa lagi bersama saya, Agen Kiplay Intelegent. Ada yang mau ditanyakan, Boss?";
-      add("k", g); say(g, true);
-    }, 700);
-  }
-}
-export function close() {
-  agent.classList.remove("on");
-  stopRecog(); speechSynthesis.cancel();
-  stopFire();
-}
-
-/* ---------- fire 3D ---------- */
-let fireRaf = null, parts = [];
-const cv = el("agFire");
-const ctx = cv.getContext("2d");
-
-function startFire() {
-  resize();
-  if (fireRaf) return;
-  const loop = () => {
-    fireRaf = requestAnimationFrame(loop);
-    const w = cv.width, h = cv.height;
-    ctx.globalCompositeOperation = "source-over";
-    ctx.fillStyle = "rgba(4,1,3,.28)";
-    ctx.fillRect(0, 0, w, h);
-    ctx.globalCompositeOperation = "lighter";
-    for (let i = 0; i < 5; i++) {
-      parts.push({
-        x: w / 2 + (Math.random() - 0.5) * w * 0.62,
-        y: h + 8, vx: (Math.random() - 0.5) * 1.5,
-        vy: -(1.6 + Math.random() * 3.4), r: 8 + Math.random() * 26, life: 1
-      });
-    }
-    parts = parts.filter(p => p.life > 0 && p.y > -40);
-    for (const p of parts) {
-      p.x += p.vx; p.y += p.vy; p.vy *= 0.994; p.life -= 0.011; p.r *= 0.994;
-      const a = Math.max(p.life, 0) * 0.5;
-      const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, p.r);
-      g.addColorStop(0, `rgba(255,190,90,${a})`);
-      g.addColorStop(0.45, `rgba(255,60,40,${a * 0.75})`);
-      g.addColorStop(1, "rgba(120,0,20,0)");
-      ctx.fillStyle = g;
-      ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 7); ctx.fill();
-    }
-    if (parts.length > 900) parts.splice(0, parts.length - 900);
+function recog(){
+  const R=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!R) return null;
+  const r=new R();r.lang='id-ID';r.continuous=false;r.interimResults=true;
+  r.onresult=e=>{
+    const t=Array.from(e.results).map(x=>x[0].transcript).join('');
+    if(e.results[e.results.length-1].isFinal){stop();ask(t)}
+    else $('#agState').textContent=t.slice(-40);
   };
-  loop();
+  r.onerror=e=>{toast('mic: '+e.error);stop()};
+  r.onend=()=>{if(listening)stop()};
+  return r;
 }
-function stopFire() { cancelAnimationFrame(fireRaf); fireRaf = null; parts = []; }
-function resize() {
-  const r = agent.getBoundingClientRect();
-  cv.width = r.width; cv.height = r.height * 0.52;
-}
-addEventListener("resize", () => { if (agent.classList.contains("on")) resize(); });
 
-/* ---------- wiring ---------- */
-el("agClose").addEventListener("click", close);
-el("agMic").addEventListener("click", () => listening ? stopRecog() : startRecog());
-el("agSend").addEventListener("click", () => {
-  const v = el("agText").value.trim();
-  if (!v) return;
-  el("agText").value = "";
-  ask(v);
-});
-el("agText").addEventListener("keydown", e => {
-  if (e.key === "Enter") { e.preventDefault(); el("agSend").click(); }
-});
-el("agSpeak").addEventListener("click", () => {
-  settings.speak = !settings.speak;
-  saveSettings();
-  el("agSpeak").style.opacity = settings.speak ? 1 : 0.4;
-  if (!settings.speak) speechSynthesis.cancel();
-});
+function start(){
+  if(speaking) speechSynthesis.cancel();
+  rec=recog();
+  if(!rec) return toast('browser nggak dukung mic');
+  listening=true;$('#agTalk').classList.add('rec');$('#agState').textContent='mendengar…';
+  try{rec.start()}catch{}
+  navigator.vibrate?.(30);
+}
+function stop(){
+  listening=false;$('#agTalk').classList.remove('rec');
+  try{rec?.stop()}catch{}
+  $('#agState').textContent='siaga';
+}
+
+export async function torch(){
+  try{
+    if(torchStream){
+      torchStream.getTracks().forEach(t=>t.stop());torchStream=null;
+      $('#agTorch').classList.remove('on');return toast('flash mati');
+    }
+    torchStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    const t=torchStream.getVideoTracks()[0];
+    await t.applyConstraints({advanced:[{torch:true}]});
+    $('#agTorch').classList.add('on');toast('flash nyala');
+  }catch(e){toast('flash gagal: '+e.message)}
+}
+
+export function enter(){
+  $('#agName').textContent=NAME[mode];
+  greet();
+}
+
+export function init(){
+  fire();
+  $('#agTalk').onclick=()=>listening?stop():start();
+  $('#agStop').onclick=()=>{speechSynthesis.cancel();stop()};
+  $('#agTorch').onclick=torch;
+  document.querySelectorAll('.switch2 button').forEach(b=>b.onclick=()=>{
+    mode=b.dataset.mode;
+    document.querySelectorAll('.switch2 button').forEach(x=>x.classList.toggle('on',x===b));
+    $('#agName').textContent=NAME[mode];ctxMsgs=[];$('#agentLog').innerHTML='';greet();
+  });
+  speechSynthesis.onvoiceschanged=()=>voiceFor(mode);
+  window.__speak=speak;
+}
