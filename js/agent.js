@@ -117,16 +117,29 @@ function stop(){
 }
 
 export async function torch(){
+  if(torchStream){
+    const stream=torchStream;torchStream=null;
+    try{
+      const track=stream.getVideoTracks()[0];
+      await track?.applyConstraints({advanced:[{torch:false}]});
+    }catch{}
+    stream.getTracks().forEach(t=>t.stop());
+    $('#agTorch').classList.remove('on');toast('flash mati');return;
+  }
+  let stream=null;
   try{
-    if(torchStream){
-      torchStream.getTracks().forEach(t=>t.stop());torchStream=null;
-      $('#agTorch').classList.remove('on');return toast('flash mati');
-    }
-    torchStream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
-    const t=torchStream.getVideoTracks()[0];
-    await t.applyConstraints({advanced:[{torch:true}]});
+    if(!navigator.mediaDevices?.getUserMedia)throw new Error('kamera tidak didukung');
+    stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    const track=stream.getVideoTracks()[0];
+    if(!track?.getCapabilities?.().torch)throw new Error('torch tidak didukung perangkat');
+    await track.applyConstraints({advanced:[{torch:true}]});
+    torchStream=stream;
     $('#agTorch').classList.add('on');toast('flash nyala');
-  }catch(e){toast('flash gagal: '+e.message)}
+  }catch(e){
+    stream?.getTracks().forEach(t=>t.stop());
+    torchStream=null;$('#agTorch').classList.remove('on');
+    toast('flash gagal: '+e.message);
+  }
 }
 
 export function enter(){
