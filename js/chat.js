@@ -111,10 +111,47 @@ export async function sendNow(text){
   }finally{busy=false;send.disabled=false;abort=null;scroll()}
 }
 
+let chatRecognition=null,chatRecording=false;
+
+function toggleChatMic(){
+  if(chatRecording){
+    try{chatRecognition?.stop()}catch{}
+    chatRecording=false;
+    $('#btnMic').textContent='🎙';
+    return;
+  }
+  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+  if(!SR)return toast('browser ini belum mendukung input suara');
+  try{
+    chatRecognition=new SR();
+    chatRecognition.lang='id-ID';
+    chatRecognition.continuous=false;
+    chatRecognition.interimResults=false;
+    chatRecognition.onstart=()=>{chatRecording=true;$('#btnMic').textContent='⏹';toast('mendengarkan…')};
+    chatRecognition.onresult=e=>{
+      const heard=Array.from(e.results||[]).map(x=>x[0]?.transcript||'').join(' ').trim();
+      if(heard){
+        input.value=(input.value?input.value+' ':'')+heard;
+        input.dispatchEvent(new Event('input'));
+        input.focus();
+      }
+    };
+    chatRecognition.onerror=e=>toast('mic: '+(e.error||'gagal'));
+    chatRecognition.onend=()=>{
+      chatRecording=false;$('#btnMic').textContent='🎙';
+    };
+    chatRecognition.start();
+  }catch(e){
+    chatRecording=false;$('#btnMic').textContent='🎙';
+    toast('mic gagal: '+e.message);
+  }
+}
+
 export function init(){
   input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,120)+'px'});
   input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.ctrlKey){e.preventDefault();sendNow()}});
   send.onclick=()=>sendNow();
   $('#btnAttach').onclick=()=>fileEl.click();
+  $('#btnMic').onclick=toggleChatMic;
   document.querySelectorAll('.sugg button').forEach(b=>b.onclick=()=>sendNow(b.dataset.q));
 }
