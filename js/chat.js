@@ -4,7 +4,7 @@ import * as off from './offline.js';
 
 const stream=$('#stream'),input=$('#input'),send=$('#btnSend'),attbar=$('#attbar'),fileEl=$('#file');
 export const hist=[];
-let atts=[],abort=null,busy=false,model=null;
+let atts=[],abort=null,busy=false,model=S.get('model','')||null;
 
 export function setModel(id,name){model=id;$('#btnModel').textContent=name||'pilih model'}
 export const getModel=()=>model;
@@ -148,6 +148,7 @@ function toggleChatMic(){
 }
 
 export function init(){
+  if(model)$('#btnModel').textContent=model;
   input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,120)+'px'});
   input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.ctrlKey){e.preventDefault();sendNow()}});
   send.onclick=()=>sendNow();
