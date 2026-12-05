@@ -152,7 +152,7 @@ function nav(){
       if(t)t.click();$('#sheet').hidden=true;
     });
   };
-  $('#btnModel').onclick=()=>chat.init&&document.querySelector('#scChat')&&$('#scChat').classList.contains('on')&&chat.init();
+  $('#btnModel').onclick=()=>chat.modelSheet?.();
   $('#btnAvatar').onclick=()=>document.querySelector('.nav [data-sc="scProfile"]')?.click();
 }
 
