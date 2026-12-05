@@ -6,38 +6,52 @@ import * as sysmon from './sysmon.js';
 import {PROVIDERS,APP} from './config.js';
 
 export function init(){
-  document.querySelectorAll('#toolGrid [data-tool]').forEach(b=>b.onclick=()=>run(b.dataset.tool));
-  $('#spyMirror')?.addEventListener('click',()=>{});
-  $('#sholatGo').onclick=sholat;
-  $('#newsGo').onclick=news;
-  $('#profSave').onclick=saveProfile;
-  $('#profPhoto').onchange=photo;
-  $('#webGo').onclick=()=>openWeb($('#webUrl').value);
-  document.querySelectorAll('#scWeb .tab').forEach(t=>t.onclick=()=>{
-    document.querySelectorAll('#scWeb .tab').forEach(x=>x.classList.toggle('on',x===t));
-    $('#webExt').href=t.dataset.url;
-    openWeb(t.dataset.url,t.textContent);
-  });
-  document.querySelectorAll('#scDracin .tab').forEach(t=>t.onclick=()=>{
-    document.querySelectorAll('#scDracin .tab').forEach(x=>x.classList.toggle('on',x===t));
-    import('./dracin.js').then(d=>d.source(t.dataset.src));
-  });
-  $('#setEngine').onclick=toggleEngine;
-  $('#setOffline').onclick=offSheet;
-  $('#setKey').onclick=keySheet;
-  $('#setVoice').onclick=voiceSheet;
-  $('#setFx').onclick=()=>{S.set('fx',!cfg().fx);refreshStatus()};
-  $('#setHorror').onclick=()=>{S.set('horror',!cfg().horror);refreshStatus()};
-  $('#setNews').onclick=()=>{
-    S.set('news',!cfg().news);
-    if(cfg().news) import('./news.js').then(n=>n.start());
-    else import('./news.js').then(n=>n.stop());
-    refreshStatus();
+  const on=(selector,event,handler)=>{
+    const el=$(selector);
+    if(el)el.addEventListener(event,handler);
+    else console.warn('[DarkK1pL4Y] elemen tidak ditemukan:',selector);
   };
-  $('#setPerm').onclick=perms;
-  $('#setReset').onclick=()=>{if(confirm('hapus semua data lokal?')){S.clear();location.reload()}};
-  $('#setBuild').onclick=()=>window.open('https://github.com/jambudio336-hue/Rica-rica-babi/actions/workflows/build-apk.yml','_blank');
-  refreshStatus();loadProfile();
+  const all=(selector,handler)=>{
+    document.querySelectorAll(selector).forEach(el=>handler(el));
+  };
+
+  // Pasang kontrol Settings lebih dulu agar kegagalan modul lain
+  // tidak membuat seluruh tombol pengaturan mati.
+  on('#setEngine','click',toggleEngine);
+  on('#setOffline','click',offSheet);
+  on('#setKey','click',keySheet);
+  on('#setVoice','click',voiceSheet);
+  on('#setFx','click',()=>{S.set('fx',!cfg().fx);refreshStatus()});
+  on('#setHorror','click',()=>{S.set('horror',!cfg().horror);refreshStatus()});
+  on('#setNews','click',()=>{
+    S.set('news',!cfg().news);
+    if(cfg().news)import('./news.js').then(n=>n.start()).catch(e=>toast('Berita: '+e.message));
+    else import('./news.js').then(n=>n.stop()).catch(e=>toast('Berita: '+e.message));
+    refreshStatus();
+  });
+  on('#setPerm','click',()=>perms().catch(e=>toast('Izin: '+e.message)));
+  on('#setReset','click',()=>{if(confirm('hapus semua data lokal?')){S.clear();location.reload()}});
+  on('#setBuild','click',()=>window.open('https://github.com/jambudio336-hue/Rica-rica-babi/actions/workflows/build-apk.yml','_blank'));
+
+  all('#toolGrid [data-tool]',el=>el.addEventListener('click',()=>run(el.dataset.tool)));
+  on('#spyMirror','click',()=>{});
+  on('#sholatGo','click',sholat);
+  on('#newsGo','click',news);
+  on('#profSave','click',saveProfile);
+  on('#profPhoto','change',photo);
+  on('#webGo','click',()=>openWeb($('#webUrl')?.value));
+  all('#scWeb .tab',el=>el.addEventListener('click',()=>{
+    all('#scWeb .tab',x=>x.classList.toggle('on',x===el));
+    const ext=$('#webExt');if(ext)ext.href=el.dataset.url;
+    openWeb(el.dataset.url,el.textContent);
+  }));
+  all('#scDracin .tab',el=>el.addEventListener('click',()=>{
+    all('#scDracin .tab',x=>x.classList.toggle('on',x===el));
+    import('./dracin.js').then(d=>d.source(el.dataset.src)).catch(e=>toast(e.message));
+  }));
+  on('#exifFile','change',()=>{});
+  refreshStatus();
+  try{loadProfile()}catch(e){console.error('[DarkK1pL4Y] loadProfile:',e)}
 }
 
 export function refreshStatus(){
