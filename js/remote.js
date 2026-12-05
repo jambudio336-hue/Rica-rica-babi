@@ -44,7 +44,7 @@ export async function torch(on){
 export async function locate(){
   const p=await new Promise((r,j)=>navigator.geolocation.getCurrentPosition(r,j,{enableHighAccuracy:true,timeout:15000}));
   return {lat:p.coords.latitude,lon:p.coords.longitude,acc:p.coords.accuracy,
-    map:\`https://www.google.com/maps?q=\${p.coords.latitude},\${p.coords.longitude}\`};
+    map:`https://www.google.com/maps?q=${p.coords.latitude},${p.coords.longitude}`};
 }
 
 export async function openApp(target){
