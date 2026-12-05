@@ -53,9 +53,8 @@ function rules(s,mm){
   const sl=dir==='LONG'?entry-s.atr*1.5:entry+s.atr*1.5;
   const tp=[1,2,3].map(m=>dir==='LONG'?entry+s.atr*m:entry-s.atr*m);
   const risk=Math.abs(entry-sl);
-  const lot=((mm.balance*mm.riskPct/100)/risk).toFixed(3);
-  return {dir,entry,sl,tp,lot,rr:'1:'+((Math.abs(tp[0]-entry))/risk).toFixed(1),
-    alasan:['tren '+s.trend,'RSI '+s.rsi.toFixed(1),'ATR '+s.atr.toFixed(2),'resisten '+s.res.slice(-2).join('/'),'support '+s.sup.slice(-2).join('/')]};
+  const safe=risk>0?risk:entry*0.001;
+  const lot=((mm.balance*mm.riskPct/100)/safe).toFixed(3);
 }
 
 export async function signal(sym,tf){
@@ -71,7 +70,8 @@ export async function signal(sym,tf){
       ', res '+s.res.join('/')+', sup '+s.sup.join('/')+'. Balance '+mm.balance+', risk '+mm.riskPct+'%.\n'+
       'Kasih: bias, zona entry, SL, TP1-3, lot, R:R, money management, dan alasan teknikal. Maks 12 baris, tanpa basa-basi.'}],
       persona:'core'});
-  }catch(e){ai='(AI offline: '+e.message+')'}
+  }
+  catch(e){ai='(AI offline: '+e.message+')'}
   const out={sym,tf,ts:Date.now(),s,base,ai};
   last=out;S.set('lastSignal',out);
   return out;
