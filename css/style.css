@@ -1,4 +1,7 @@
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+/* Honor HTML hidden state even when component styles set display:flex/grid. */
+[hidden]{display:none!important}
+button:not(:disabled),a,label[for]{touch-action:manipulation}
 :root{
   --blood:#c3101a;--blood2:#ff2a3c;--ink:#070304;--ink2:#100608;--ink3:#1a0a0d;
   --line:#3a1016;--txt:#f2e6e6;--dim:#a08789;--safe-t:env(safe-area-inset-top,0px);--safe-b:env(safe-area-inset-bottom,0px);
@@ -241,3 +244,35 @@ img{display:block}
 
 .spyinfo{font-size:8.5px;color:#8a6a6d;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #spyMirror.on{background:#c3101a;color:#000;border-color:#ff5566}
+
+/* ---------- RESPONSIVE + TOUCH FIX ---------- */
+html,body{width:100%;min-width:0}
+.app{width:100%;min-width:0;min-height:0}
+.screens,.screen,.stream,.cvwrap,.agentlog,.setlist,.drgrid,.toolgrid{min-width:0}
+.sheet{align-items:flex-end;overscroll-behavior:contain}
+.sheet-in{max-height:min(82vh,720px);max-height:min(82dvh,720px);min-height:0;overflow:hidden}
+#sheetB{-webkit-overflow-scrolling:touch;overscroll-behavior:contain;touch-action:pan-y}
+@supports(height:100dvh){
+  html,body{height:100%;min-height:100%;height:100dvh}
+  .app{height:100%;height:100dvh}
+}
+@media(max-width:420px){
+  .topbar{gap:6px;padding-left:8px;padding-right:8px}
+  .brand{gap:6px}
+  .brand b{font-size:12px}
+  .chip{padding:7px 9px;max-width:96px}
+  .nav button{min-width:0;padding-left:2px;padding-right:2px}
+  .nav button span{font-size:8.5px}
+  .toolgrid{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .spycol{width:clamp(104px,32vw,132px)}
+  .composer{padding-left:7px;padding-right:7px}
+  #input{min-width:0}
+}
+@media(max-height:560px){
+  .sheet-in{max-height:90vh;max-height:90dvh}
+  .hero{padding-top:8px;padding-bottom:8px}
+  .hero img{width:54px;height:54px}
+  .agentmid{padding-top:6px}
+  .orb{width:72px;height:72px}
+  .orb img{width:52px;height:52px}
+}
