@@ -137,30 +137,56 @@ function monSheet(){
 /* ---------- API KEY ---------- */
 function keySheet(){
   const c=cfg();
+  const keys={...(c.providerKeys||{})};
+  const bases={...(c.providerBases||{})};
+  if(c.apiKey&&!keys[c.provider])keys[c.provider]=c.apiKey;
+  if(c.base&&!bases[c.provider])bases[c.provider]=c.base;
+  const current=c.provider||'openrouter';
+  const valueFor=id=>keys[id]||'';
+  const baseFor=id=>bases[id]||'';
   sheet('API KEY',
-    '<div class="hint">Disimpan lokal, hanya dikirim ke provider yang lo pilih.</div>'+
+    '<div class="hint">Setiap provider memiliki API Key dan Base URL sendiri. Tersimpan lokal di perangkat ini.</div>'+
     '<label class="fld"><span>Provider</span><select id="kProv">'+
-    Object.entries(PROVIDERS).map(([k,v])=>'<option value="'+k+'"'+(c.provider===k?' selected':'')+'>'+esc(v.label)+'</option>').join('')+
+    Object.entries(PROVIDERS).map(([k,v])=>'<option value="'+k+'"'+(current===k?' selected':'')+'>'+esc(v.label)+'</option>').join('')+
     '</select></label>'+
-    '<label class="fld"><span>API Key</span><input id="kKey" type="password" value="'+esc(c.apiKey)+'" placeholder="sk-..."></label>'+
-    '<label class="fld"><span>Base URL (opsional)</span><input id="kBase" value="'+esc(c.base)+'"></label>'+
-    '<div class="btnrow"><button class="btn" id="kSave">SIMPAN</button><button class="btn ghost" id="kTest">TES</button></div>'+
-    '<div id="kOut" class="hint"></div>',
+    '<label class="fld"><span>API Key</span><input id="kKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" value="'+esc(valueFor(current))+'" placeholder="Masukkan API Key milikmu"></label>'+
+    '<label class="fld"><span>Base URL (opsional)</span><input id="kBase" type="url" value="'+esc(baseFor(current))+'" placeholder="'+esc(PROVIDERS[current]?.base||'https://...')+'"></label>'+
+    '<div class="btnrow"><button class="btn" id="kSave">SIMPAN</button><button class="btn ghost" id="kTest">TES KONEKSI</button></div>'+
+    '<div id="kOut" class="hint" aria-live="polite"></div>',
     ()=>{
-      const grab=()=>{S.set('provider',$('#kProv').value);S.set('apiKey',$('#kKey').value.trim());S.set('base',$('#kBase').value.trim())};
-      $('#kSave').onclick=()=>{grab();refreshStatus();toast('key disimpan');closeSheet()};
+      const prov=$('#kProv'),keyInput=$('#kKey'),baseInput=$('#kBase'),out=$('#kOut');
+      const persistCurrent=()=>{
+        const id=prov.value;
+        keys[id]=keyInput.value.trim();
+        bases[id]=baseInput.value.trim();
+        S.set('providerKeys',keys);S.set('providerBases',bases);
+        S.set('provider',id);
+        S.set('apiKey',keys[id]);S.set('base',bases[id]);
+      };
+      prov.onchange=()=>{
+        const id=prov.value;
+        keyInput.value=valueFor(id);baseInput.value=baseFor(id);
+        baseInput.placeholder=PROVIDERS[id]?.base||'https://...';
+        out.textContent='';
+      };
+      $('#kSave').onclick=()=>{
+        persistCurrent();refreshStatus();
+        toast(keyInput.value.trim()?'API Key tersimpan di perangkat ini':'API Key dihapus dari provider ini');
+        closeSheet();
+      };
       $('#kTest').onclick=async()=>{
-        grab();$('#kOut').textContent='menguji…';
+        persistCurrent();out.textContent='Menguji autentikasi '+(PROVIDERS[prov.value]?.label||prov.value)+'…';
         try{
           const {testConnection}=await import('./ai.js');
           const r=await testConnection();
-          $('#kOut').textContent=r.authenticated
-            ? 'OK · API key terautentikasi'+(r.label?' · '+r.label:'')+(Number.isFinite(r.remaining)?' · sisa limit 
-        }catch(e){$('#kOut').textContent='GAGAL: '+e.message}
+          out.textContent=r.authenticated
+            ? 'BERHASIL · API Key terautentikasi'+(r.label?' · '+r.label:'')+(Number.isFinite(r.remaining)?' · sisa limit $'+r.remaining:'')
+            : 'BERHASIL · '+(r.count||0)+' model ditemukan';
+          refreshStatus();
+        }catch(e){out.textContent='GAGAL · '+e.message}
       };
     });
 }
-
 /* ---------- SUARA AGEN ---------- */
 async function voiceSheet(){
   let vs=speechSynthesis.getVoices();
