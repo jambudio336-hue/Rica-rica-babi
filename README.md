@@ -1,8 +1,14 @@
-# DarkK1pL4Y Ai v3
+# DarkK1pL4Y Ai v4.0
 
-PWA + native shell. Deploy: push ke `main` → GitHub Pages.
-Build APK: tab Tools → Build APK, atau Actions → build-apk → Run workflow.
+PWA + native shell. Ikon \`samsu.png\`. Latar chat \`Mazkiplay.png\`. Latar disclaimer \`file_000000002e7c821189d913e26bfa985c.png\`.
 
-Secret opsional: `KEYSTORE_B64` (base64 dari .keystore lo). Kalau kosong, keystore digenerate otomatis.
+## Fitur
+Chat tanpa filter + layer jailbreak global (semua provider), mode Canvas (preview + source + ZIP), Agent Kiplay (api 3D, suara, memory), model offline GGUF (wllama, cache device), generator gambar, TTS + unduh, PDF, EXIF, shell, intel pasar, waktu sholat, profil, web-check & OSINT in-app, Dracin DramaBox & Anime BStation, service worker penuh.
 
-Ikon: `samsu.png` (jangan diganti). Latar: `Mazkiplay.png`.
+## Deploy
+Push ke \`main\` → GitHub Pages. APK: Actions → \`build-apk\` → Run workflow (secret opsional \`KEYSTORE_B64\`).
+
+## Catatan
+- Offline butuh unduh model sekali (Settings → Model offline), lalu set Engine = offline.
+- Provider online butuh API key sendiri (Tools → API Key). Key disimpan lokal.
+- Beberapa situs memblokir iframe; tiap layar web punya tombol ↗ buka browser.
