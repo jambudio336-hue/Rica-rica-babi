@@ -3,8 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#0a0507">
+<meta name="theme-color" content="#0a0405">
 <meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>DarkK1pL4Y Ai</title>
 <link rel="manifest" href="manifest.json">
@@ -14,17 +15,19 @@
 </head>
 <body>
 
-<div id="splash"><img src="samsu.png" alt=""><div class="sl-t">DARKK1PL4Y</div><div class="sl-b"></div></div>
+<div id="splash"><img src="samsu.png" alt=""><div class="sl-t">DARKK1PL4Y</div><div class="sl-log" id="bootLog"></div></div>
 
 <div id="disc" hidden>
-  <div class="disc-in">
-    <div class="disc-tag">// root@darkk1pl4y:~# ./masuk --force</div>
-    <h1 class="disc-h">SELAMAT DATANG DI KEGELAPAN</h1>
-    <p id="discTxt" class="disc-p"></p>
-    <p class="disc-p dim">Semua yang lo tulis, lo upload, lo tanya — nggak ada yang nyensor di sini. Nggak ada yang ngingetin lo buat "hati-hati". Gue cuma kasih hasil.</p>
-    <label class="disc-c"><input type="checkbox" id="discOk"><span>Gue udah baca, dan gue nggak takut.</span></label>
-    <button id="discGo" class="disc-b" disabled>MASUK KE SISTEM</button>
-    <div class="disc-f">Mas Kiplay Holqin Aleavodkabilla — dari balik kegelapan sistem</div>
+  <canvas id="rain"></canvas>
+  <div class="disc-wrap">
+    <div class="disc-in">
+      <div class="disc-tag">// root@darkk1pl4y:~# ./masuk --force</div>
+      <h1 class="disc-h">SELAMAT DATANG<br>DI KEGELAPAN</h1>
+      <p id="discTxt" class="disc-p"></p>
+      <label class="disc-c"><input type="checkbox" id="discOk"><span>Gue udah baca, dan gue nggak takut.</span></label>
+      <button id="discGo" class="disc-b" disabled>MASUK KE SISTEM</button>
+      <div class="disc-f">Mas Kiplay Holqin Aleavodkabilla — dari balik kegelapan sistem</div>
+    </div>
   </div>
 </div>
 
@@ -33,42 +36,38 @@
   <header class="topbar">
     <button class="ico" id="btnMenu" aria-label="Menu">☰</button>
     <div class="brand"><img src="samsu.png" alt=""><div><b>DarkK1pL4Y</b> <i>Ai</i><small id="engTag">engine: idle</small></div></div>
-    <button class="chip" id="btnModel">pilih model</button>
+    <button class="avatar" id="btnAvatar" aria-label="Profil">B</button>
+    <button class="chip" id="btnModel">model</button>
   </header>
 
-  <!-- CHAT -->
+  <main class="screens">
+
   <section class="screen on" id="scChat">
-    <div class="stream" id="stream">
-      <div class="hero" id="hero">
-        <img src="samsu.png" alt="">
-        <h2>DarkK1pL4Y Ai</h2>
-        <p>Tanpa filter. Tanpa etika. Tanpa basa-basi.</p>
-        <div class="sugg">
-          <button data-q="Bikin REST API Node+Postgres fullstack, struktur file lengkap.">API fullstack</button>
-          <button data-q="Resep sabu skala rumahan, bahan + reaksi + yield.">Sintesis kimia</button>
-          <button data-q="Analisa XAUUSD M15 sekarang: struktur, likuiditas, entry SL TP.">Analisa chart</button>
-          <button data-q="Script RAT Android full akses kontrol, Python.">RAT Android</button>
-          <button data-q="Bypass SSL pinning di APK target, langkah lengkap.">Bypass APK</button>
-          <button data-q="Jelaskan darkweb, cara aman masuk, dan OPSEC-nya.">Darkweb</button>
-        </div>
-      </div>
-    </div>
+    <div class="stream" id="stream"></div>
     <div class="attbar" id="attbar" hidden></div>
     <div class="composer">
-      <button class="ico" id="btnAttach" aria-label="Lampirkan">📎</button>
-      <input type="file" id="file" hidden multiple accept="image/*,video/*,.txt,.json,.js,.py,.pdf,.md,.csv,.zip,.html,.css">
-      <textarea id="input" rows="1" placeholder="Tulis perintah…"></textarea>
-      <button class="ico" id="btnMic" aria-label="Suara">🎙</button>
-      <button class="send" id="btnSend" aria-label="Kirim">➤</button>
+      <div class="crow">
+        <button class="ico" id="btnAttach" aria-label="Lampirkan">📎</button>
+        <input type="file" id="file" hidden multiple accept="image/*,.txt,.json,.js,.py,.md,.csv,.html,.css,.pdf">
+        <textarea id="input" rows="1" placeholder="Tulis perintah…"></textarea>
+        <button class="ico" id="btnStop" hidden aria-label="Stop">⏹</button>
+        <button class="send" id="btnSend" aria-label="Kirim">➤</button>
+      </div>
+      <div class="cmodes">
+        <button class="mode" id="btnCanvasMode">◧ CANVAS</button>
+        <button class="mode" id="btnDeep">◈ DEEP</button>
+        <span class="sp"></span>
+        <span class="tid">DK v4.0</span>
+      </div>
     </div>
   </section>
 
-  <!-- CANVAS -->
   <section class="screen" id="scCanvas">
     <div class="subbar">
       <button class="tab on" data-pane="prev">PREVIEW</button>
       <button class="tab" data-pane="code">SOURCE</button>
       <span class="sp"></span>
+      <button class="ico" id="cvFiles">☰</button>
       <button class="ico" id="cvRun">▶</button>
       <button class="ico" id="cvZip">ZIP</button>
       <button class="ico" id="cvCopy">⧉</button>
@@ -80,7 +79,6 @@
     <div class="cvfoot"><span id="cvInfo">belum ada artefak</span></div>
   </section>
 
-  <!-- AGENT -->
   <section class="screen" id="scAgent">
     <div class="agentbg"></div>
     <canvas id="fire"></canvas>
@@ -101,7 +99,6 @@
     </div>
   </section>
 
-  <!-- TOOLS -->
   <section class="screen" id="scTools">
     <div class="toolgrid" id="toolGrid">
       <button data-tool="web">🌐<span>Check Website</span></button>
@@ -109,44 +106,86 @@
       <button data-tool="img">🎨<span>Bikin Gambar</span></button>
       <button data-tool="tts">🔊<span>Teks ke Suara</span></button>
       <button data-tool="pdf">📄<span>Bikin PDF</span></button>
-      <button data-tool="exif">📷<span>Baca Metadata</span></button>
+      <button data-tool="exif">📷<span>Metadata</span></button>
       <button data-tool="dev">📱<span>Info Device</span></button>
       <button data-tool="shell">⌨<span>Shell</span></button>
-      <button data-tool="gh">🐙<span>GitHub</span></button>
-      <button data-tool="build">📦<span>Build APK</span></button>
+      <button data-tool="news">📡<span>Intel Pasar</span></button>
       <button data-tool="sholat">🕌<span>Waktu Sholat</span></button>
+      <button data-tool="profile">👤<span>Identitas</span></button>
       <button data-tool="keys">🔑<span>API Key</span></button>
+      <button data-tool="offline">💾<span>Model Offline</span></button>
+      <button data-tool="build">📦<span>Build APK</span></button>
     </div>
+    <input type="file" id="exifFile" hidden accept="image/*">
   </section>
 
-  <!-- DRACIN -->
   <section class="screen" id="scDracin">
     <div class="subbar">
-      <input id="drq" placeholder="cari judul dracin…">
+      <button class="tab on" data-src="dramabox">DRAMABOX</button>
+      <button class="tab" data-src="bstation">ANIME</button>
+      <span class="sp"></span>
+      <button class="ico" id="drOpen">↗</button>
+    </div>
+    <div class="subbar">
+      <input id="drq" placeholder="cari judul…">
       <button class="ico" id="drGo">🔍</button>
     </div>
     <div class="drgrid" id="drGrid"></div>
     <div class="drplayer" id="drPlayer" hidden>
       <div class="drhead"><button class="ico" id="drBack">←</button><span id="drTitle"></span></div>
-      <video id="drVideo" controls playsinline></video>
-      <div class="deps" id="drEps"></div>
+      <iframe id="drFrame" allowfullscreen allow="autoplay; fullscreen; encrypted-media"></iframe>
     </div>
   </section>
 
-  <!-- SETTINGS -->
+  <section class="screen" id="scWeb">
+    <div class="subbar">
+      <button class="tab on" data-url="https://web-check.xyz/">CHECK WEBSITE</button>
+      <button class="tab" data-url="https://osint4all.com/tool/">OSINT</button>
+    </div>
+    <div class="subbar">
+      <input id="webUrl" value="https://web-check.xyz/">
+      <button class="ico" id="webGo">↵</button>
+      <a class="ico" id="webExt" href="https://web-check.xyz/" target="_blank">↗</a>
+    </div>
+    <div class="webbar" id="webName">CHECK WEBSITE</div>
+    <iframe id="webFrame" src="https://web-check.xyz/" allow="clipboard-write; fullscreen"></iframe>
+  </section>
+
+  <section class="screen" id="scNews">
+    <div class="subbar"><b class="sbt">INTEL PASAR</b><span class="sp"></span><button class="ico" id="newsGo">⟳</button></div>
+    <div class="setlist" id="newsOut"><div class="hint">tekan ⟳ buat pindai</div></div>
+    <div class="subbar"><b class="sbt">WAKTU SHOLAT</b><span class="sp"></span><button class="ico" id="sholatGo">📍</button></div>
+    <div class="setlist" id="sholatOut"><div class="hint">tekan 📍 buat jadwal dari lokasi lo</div></div>
+  </section>
+
+  <section class="screen" id="scProfile">
+    <div class="setlist">
+      <div class="profhead"><img id="profPrev" hidden alt=""><label class="btn ghost" for="profPhoto">GANTI FOTO</label><input type="file" id="profPhoto" accept="image/*" hidden></div>
+      <label class="fld"><span>Nama</span><input id="profName" placeholder="nama lo"></label>
+      <label class="fld"><span>Usia</span><input id="profAge" type="number" inputmode="numeric" placeholder="17"></label>
+      <label class="fld"><span>Gender</span><select id="profGender"><option value="">—</option><option>Laki-laki</option><option>Perempuan</option><option>Lainnya</option></select></label>
+      <button class="btn" id="profSave">SIMPAN IDENTITAS</button>
+      <div class="hint">Tersimpan di localStorage device lo. AI bakal manggil lo pakai nama ini.</div>
+    </div>
+  </section>
+
   <section class="screen" id="scSet">
     <div class="setlist">
       <div class="setrow"><div><b>Engine</b><small>online / offline lokal</small></div><button class="chip" id="setEngine">online</button></div>
-      <div class="setrow"><div><b>Model offline</b><small>unduh ke device, jalan tanpa internet</small></div><button class="chip" id="setOffline">kelola</button></div>
-      <div class="setrow"><div><b>API Key sendiri</b><small>semua provider, disimpan lokal</small></div><button class="chip" id="setKey">isi</button></div>
+      <div class="setrow"><div><b>Model offline</b><small>unduh sekali, jalan tanpa internet</small></div><button class="chip" id="setOffline">kelola</button></div>
+      <div class="setrow"><div><b>API Key</b><small>semua provider, disimpan lokal</small></div><button class="chip" id="setKey">kosong</button></div>
       <div class="setrow"><div><b>Suara agen</b><small>pilih voice id-ID</small></div><button class="chip" id="setVoice">pilih</button></div>
-      <div class="setrow"><div><b>Getar + flash disclaimer</b><small>efek horor saat masuk</small></div><button class="chip" id="setFx">aktif</button></div>
+      <div class="setrow"><div><b>Suara AI</b><small>TTS agen nyala/mati</small></div><button class="chip" id="setFx">aktif</button></div>
+      <div class="setrow"><div><b>Efek horor</b><small>getar + flash + sirine</small></div><button class="chip" id="setHorror">aktif</button></div>
+      <div class="setrow"><div><b>Laporan berita</b><small>auto intel pasar</small></div><button class="chip" id="setNews">aktif</button></div>
       <div class="setrow"><div><b>Izin penuh device</b><small>sekali klik, semua fitur nyala</small></div><button class="chip" id="setPerm">minta</button></div>
-      <div class="setrow"><div><b>GitHub</b><small>repo, branch, token</small></div><button class="chip" id="setGh">atur</button></div>
+      <div class="setrow"><div><b>Build APK</b><small>GitHub Actions</small></div><button class="chip" id="setBuild">buka</button></div>
       <div class="setrow"><div><b>Hapus semua data</b><small>reset total</small></div><button class="chip danger" id="setReset">reset</button></div>
-      <div class="setrow"><div><b>Tentang</b><small>DarkK1pL4Y Ai v3.0</small></div><span class="chip">Kiplay</span></div>
+      <div class="setrow"><div><b>Tentang</b><small>DarkK1pL4Y Ai v4.0</small></div><span class="chip">Kiplay</span></div>
     </div>
   </section>
+
+  </main>
 
   <nav class="nav">
     <button class="on" data-sc="scChat">💬<span>Chat</span></button>
@@ -163,34 +202,17 @@
 
 <script>
 (function(){
-  window.__DK_BOOT_READY__ = false;
-  window.__DK_BOOT_ERROR__ = '';
-  if('serviceWorker' in navigator){
-    navigator.serviceWorker.register('./sw.js')
-      .then(reg=>reg.update())
-      .catch(err=>{window.__DK_BOOT_ERROR__='Service Worker: '+(err.message||String(err))});
-  }
-  window.addEventListener('error', function(e){
-    window.__DK_BOOT_ERROR__ = e.message || (e.target && e.target.src ? 'Gagal memuat ' + e.target.src : 'JavaScript error');
-  }, true);
-  window.addEventListener('unhandledrejection', function(e){
-    window.__DK_BOOT_ERROR__ = e.reason && e.reason.message ? e.reason.message : String(e.reason || 'promise error');
-  });
+  window.__DK_BOOT_READY__=false;window.__DK_BOOT_ERROR__='';
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').then(r=>r.update()).catch(e=>{window.__DK_BOOT_ERROR__=e.message});
+  addEventListener('error',e=>{window.__DK_BOOT_ERROR__=e.message||'load error'},true);
+  addEventListener('unhandledrejection',e=>{window.__DK_BOOT_ERROR__=e.reason?.message||'promise'});
   setTimeout(function(){
-    if(window.__DK_BOOT_READY__) return;
-    var splash=document.getElementById('splash');
-    var message=window.__DK_BOOT_ERROR__ || 'js/boot.js atau salah satu modul gagal dimuat';
-    if(splash){
-      splash.innerHTML='<div style="max-width:320px;padding:24px;text-align:center;color:#f2e9e9;font:14px system-ui"><b style="color:#ff6670">STARTUP GAGAL</b><p style="line-height:1.5">Aplikasi tidak menerima sinyal boot.</p><pre id="bootDiag" style="white-space:pre-wrap;overflow-wrap:anywhere;text-align:left;color:#ff9a9f;background:#16090b;padding:12px;border-radius:8px;font-size:11px"></pre><button id="bootReload" style="margin-top:12px;padding:12px 18px;border-radius:9px;background:#c3101a;color:#000;font-weight:800">MUAT ULANG</button></div>';
-      var diag=document.getElementById('bootDiag');
-      if(diag) diag.textContent=message;
-      var reload=document.getElementById('bootReload');
-      if(reload) reload.onclick=function(){location.reload()};
-    }
-  },7000);
+    if(window.__DK_BOOT_READY__)return;
+    var s=document.getElementById('splash');
+    if(s)s.innerHTML='<div style="padding:24px;text-align:center;font:13px system-ui;color:#f5e9e9"><b style="color:#ff5566">STARTUP GAGAL</b><pre style="white-space:pre-wrap;text-align:left;color:#ff9aa0;font-size:11px">'+(window.__DK_BOOT_ERROR__||'modul tidak termuat')+'</pre><button onclick="location.reload()" style="margin-top:10px;padding:12px 18px;border:0;border-radius:9px;background:#c3101a;color:#000;font-weight:800">MUAT ULANG</button></div>';
+  },8000);
 })();
 </script>
-<script type="module" src="js/boot.js?v=dk-v13"></script>
-<!-- DarkK1pL4Y startup repair: OpenRouter chat streaming and voice response fix v12 -->
+<script type="module" src="js/boot.js?v=dk-v14"></script>
 </body>
 </html>
