@@ -105,6 +105,8 @@ function disc(){
 function enter(){
   if(entered)return;
   entered=true;stopFx();
+  // Pastikan tidak ada sheet/modal kosong yang menutupi aplikasi saat selesai disclaimer.
+  const startupSheet=$('#sheet');if(startupSheet)startupSheet.hidden=true;
   $('#disc').hidden=true;$('#app').hidden=false;
   document.documentElement.requestFullscreen?.().catch(()=>{});
   setTimeout(()=>toast('v'+APP.ver+' — '+APP.creator,3200),700);
