@@ -1,5 +1,5 @@
 const KEY='dk4:';
-const DEF={apiKey:'',base:'',provider:'openrouter',engine:'online',model:'',offlineModel:'',
+const DEF={apiKey:'',base:'',provider:'openrouter',providerKeys:{},providerBases:{},engine:'online',model:'',offlineModel:'',
   fx:true,horror:true,news:true,voice:'',persona:'core',deep:false,canvas:false,
   profile:{name:'',age:'',gender:'',photo:''},mem:[],thread:[],seen:{}};
 const read=k=>{try{return JSON.parse(localStorage.getItem(KEY+k))}catch{return null}};
