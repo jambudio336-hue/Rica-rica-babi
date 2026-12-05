@@ -57,10 +57,20 @@ function toggleEngine(){
   if(n==='offline'&&!off.active())offSheet();
 }
 
+function openToolScreen(id){
+  const target=document.getElementById(id);
+  if(!target){toast('halaman tidak ditemukan: '+id);return false}
+  document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s===target));
+  const nav=document.querySelector('.nav [data-sc="'+id+'"]');
+  if(nav)nav.classList.add('on');
+  if(id==='scSpy')import('./spy.js').then(m=>m.init?.()).catch(e=>toast(e.message));
+  return true;
+}
+
 export function run(t){
   switch(t){
-    case 'web':document.querySelector('.nav [data-sc="scWeb"]').click();break;
-    case 'osint':document.querySelector('.nav [data-sc="scWeb"]').click();document.querySelector('#scWeb .tab[data-url*="osint4all"]').click();break;
+    case 'web':openToolScreen('scWeb');break;
+    case 'osint':if(openToolScreen('scWeb'))document.querySelector('#scWeb .tab[data-url*="osint4all"]')?.click();break;
     case 'img':imgSheet();break;
     case 'tts':ttsSheet();break;
     case 'pdf':pdfSheet();break;
@@ -74,10 +84,10 @@ export function run(t){
     case 'trade':import('./trade.js').then(m=>m.panel());break;
     case 'ocr':import('./ocr.js').then(m=>m.panel());break;
     case 'exploit':import('./exploit.js').then(m=>m.panel());break;
-    case 'spy':document.querySelector('.nav [data-sc="scSpy"]').click();break;
-    case 'news':document.querySelector('.nav [data-sc="scNews"]').click();break;
-    case 'sholat':document.querySelector('.nav [data-sc="scNews"]').click();sholat();break;
-    case 'profile':document.querySelector('.nav [data-sc="scProfile"]').click();break;
+    case 'spy':openToolScreen('scSpy');break;
+    case 'news':openToolScreen('scNews');break;
+    case 'sholat':if(openToolScreen('scNews'))sholat();break;
+    case 'profile':openToolScreen('scProfile');break;
     case 'keys':keySheet();break;
     case 'offline':offSheet();break;
     case 'build':window.open('https://github.com/jambudio336-hue/Rica-rica-babi/actions/workflows/build-apk.yml','_blank');break;
