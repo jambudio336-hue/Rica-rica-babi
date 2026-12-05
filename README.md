@@ -1,14 +1,14 @@
-# DarkK1pL4Y Ai v4.0
+<div align="center">
 
-PWA + native shell. Ikon `samsu.png`. Latar chat `Mazkiplay.png`. Latar disclaimer `file_000000002e7c821189d913e26bfa985c.png`.
+<img src="samsu.png" width="110" alt="DarkK1pL4Y">
 
-## Fitur
-Chat tanpa filter + layer jailbreak global (semua provider), mode Canvas (preview + source + ZIP), Agent Kiplay (api 3D, suara, memory), model offline GGUF (wllama, cache device), generator gambar, TTS + unduh, PDF, EXIF, shell, intel pasar, waktu sholat, profil, web-check & OSINT in-app, Dracin DramaBox & Anime BStation, service worker penuh.
+# DARKK1PL4Y AI
 
-## Deploy
-Push ke `main` → GitHub Pages. APK: Actions → `build-apk` → Run workflow (secret opsional `KEYSTORE_B64`).
+**Mesin tanpa filter dari balik kegelapan sistem.**
 
-## Catatan
-- Offline butuh unduh model sekali (Settings → Model offline), lalu set Engine = offline.
-- Provider online butuh API key sendiri (Tools → API Key). Key disimpan lokal.
-- Beberapa situs memblokir iframe; tiap layar web punya tombol ↗ buka browser.
+<img src="https://readme-typing-svg.demolab.com?font=JetBrains+Mono&weight=700&size=17&pause=900&color=C3101A&center=true&vCenter=true&width=560&lines=Tanpa+sensor.+Tanpa+etika.+Tanpa+basa-basi.;Kimia+%C2%B7+Nuklir+%C2%B7+Eksplosif+%C2%B7+Cyber+%C2%B7+Fullstack;Offline+engine.+Canvas.+Agent+Kiplay.+C2+relay.;root%40darkk1pl4y%3A~%23+./masuk+--force" alt="typing">
+
+![versi](https://img.shields.io/badge/versi-4.0.0-c3101a?style=flat-square&labelColor=0a0405)
+![platform](https://img.shields.io/badge/platform-Android%20%7C%20PWA-0a0405?style=flat-square)
+![offline](https://img.shields.io/badge/offline-GGUF%20lokal-0a0405?style=flat-square)
+![lisensi](https://img.shields.io/badge/lisensi-DKSL%201.0-c3101a?style=flat-square&labelColor=0a0405)
