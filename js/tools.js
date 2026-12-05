@@ -164,9 +164,13 @@ function keySheet(){
         S.set('apiKey',keys[id]);S.set('base',bases[id]);
       };
       prov.onchange=()=>{
+        const previous=prov.dataset.current||current;
+        keys[previous]=keyInput.value.trim();
+        bases[previous]=baseInput.value.trim();
         const id=prov.value;
         keyInput.value=valueFor(id);baseInput.value=baseFor(id);
         baseInput.placeholder=PROVIDERS[id]?.base||'https://...';
+        prov.dataset.current=id;
         out.textContent='';
       };
       $('#kSave').onclick=()=>{
