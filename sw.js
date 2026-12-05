@@ -1,7 +1,8 @@
 const V='dk-v14';
 const SHELL=['./','./index.html','./manifest.json','./samsu.png','./Mazkiplay.png','./file_000000002e7c821189d913e26bfa985c.png',
 './css/style.css','./js/boot.js','./js/store.js','./js/config.js','./js/ai.js','./js/chat.js','./js/md.js','./js/canvas.js',
-'./js/agent.js','./js/tools.js','./js/dracin.js','./js/offline.js'];
+'./js/agent.js','./js/tools.js','./js/dracin.js','./js/offline.js','./js/news.js','./js/remote.js','./js/sysmon.js',
+'./js/report.js','./js/commands.js','./js/backup.js'];
 
 self.addEventListener('install',e=>{
   e.waitUntil(caches.open(V).then(c=>c.addAll(SHELL)).then(()=>self.skipWaiting()));
