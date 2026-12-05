@@ -1,9 +1,11 @@
 import {$,S,cfg,toast,sheet,closeSheet,esc} from './store.js';
 import * as c2 from './c2.js';
 
-let sel=null,map=null,marker=null,drawing=false,strokes=[],cur=[],devSize={w:360,h:640};
+let sel=null,map=null,marker=null,drawing=false,strokes=[],cur=[],devSize={w:360,h:640},initialized=false;
 
 export function init(){
+  if(initialized)return;
+  initialized=true;
   $('#spyRelay').onclick=relaySheet;
   $('#spyBecome').onclick=()=>{
     const r=S.get('c2relay','');
@@ -28,8 +30,9 @@ export function init(){
   $('#spyTorch').onclick=()=>cmd('torch',true);
   $('#spyLoc').onclick=track;
   $('#spyDel').onclick=del;
-  $('#spyHome').onclick=()=>cmd('global','home');
-  $('#spyBack').onclick=()=>cmd('global','back');
+  // Tombol ini tidak ada pada layout saat ini; pasang handler hanya jika elemennya tersedia.
+  $('#spyHome')?.addEventListener('click',()=>cmd('global','home'));
+  $('#spyBack')?.addEventListener('click',()=>cmd('global','back'));
 
   c2.on('status',()=>{});
   c2.on('presence',renderDevices);
