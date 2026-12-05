@@ -58,12 +58,12 @@ export async function brief(){
   const L=[];
   L.push('INTEL PASAR — '+new Date(d.ts).toLocaleString('id-ID'));
   if(d.crypto){
-    L.push(\`Market cap crypto global: $\${(d.crypto.mcap/1e9).toFixed(1)}B (\${d.crypto.mcapChg.toFixed(2)}% 24j) · dominasi BTC \${d.crypto.btcDom.toFixed(1)}%\`);
-    d.crypto.prices.forEach(p=>L.push(\`\${p.sym}: $\${p.usd} (\${p.chg.toFixed(2)}%)\`));
+    L.push(`Market cap crypto global: $${(d.crypto.mcap/1e9).toFixed(1)}B (${d.crypto.mcapChg.toFixed(2)}% 24j) · dominasi BTC ${d.crypto.btcDom.toFixed(1)}%`);
+    d.crypto.prices.forEach(p=>L.push(`${p.sym}: $${p.usd} (${p.chg.toFixed(2)}%)`));
   }
-  if(d.fear)L.push(\`Fear & Greed: \${d.fear.v} — \${d.fear.label}\`);
-  if(d.fees)L.push(\`Fee BTC: fast \${d.fees.fastestFee} · half \${d.fees.halfHourFee} sat/vB\`);
-  if(d.cal&&d.cal.length){L.push('Kalender forex hari ini:');d.cal.forEach(c=>L.push(\`\${c.hi?'[HIGH] ':''}\${c.time} \${c.cur} — \${c.title}\`))}
+  if(d.fear)L.push(`Fear & Greed: ${d.fear.v} — ${d.fear.label}`);
+  if(d.fees)L.push(`Fee BTC: fast ${d.fees.fastestFee} · half ${d.fees.halfHourFee} sat/vB`);
+  if(d.cal&&d.cal.length){L.push('Kalender forex hari ini:');d.cal.forEach(c=>L.push(`${c.hi?'[HIGH] ':''}${c.time} ${c.cur} — ${c.title}`))}
   if(d.err.length)L.push('sumber gagal: '+d.err.join(', '));
   return L.join('\n');
 }
@@ -81,11 +81,11 @@ export async function report(){
   S.set(SEEN,seen);
 
   if(fresh.length){
-    const head=\`⚠ HIGH IMPACT \${fresh[0].time} \${fresh[0].cur}\`;
-    const body=fresh.map(c=>\`\${c.time} \${c.cur} — \${c.title}\`).join('\n');
+    const head=`⚠ HIGH IMPACT ${fresh[0].time} ${fresh[0].cur}`;
+    const body=fresh.map(c=>`${c.time} ${c.cur} — ${c.title}`).join('\n');
     await notify(head,body);
     toast(head+' — cek tab Intel',6000);
-    TTS(\`Bos, ada agenda high impact jam \${fresh[0].time} mata uang \${fresh[0].cur}. Buka tab intel.\`);
+    TTS(`Bos, ada agenda high impact jam ${fresh[0].time} mata uang ${fresh[0].cur}. Buka tab intel.`);
   }
   if(d.fear&&d.fear.v<=20){await notify('Extreme Fear','Fear & Greed '+d.fear.v+' — pasar ketakutan.');TTS('Bos, sentimen pasar masuk extreme fear, nilai '+d.fear.v+'.')}
   return d;
