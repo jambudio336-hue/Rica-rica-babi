@@ -4,6 +4,7 @@ import * as news from './news.js';
 import * as remote from './remote.js';
 import * as sysmon from './sysmon.js';
 import * as commands from './commands.js';
+import * as spy from './spy.js';
 
 let ai={},chat={},canvas={},agent={},tools={},dracin={},off={};
 
@@ -137,7 +138,7 @@ function enter(){
 }
 
 /* ---------- nav ---------- */
-const NAV=[['scChat','💬','Chat'],['scCanvas','🖼','Canvas'],['scAgent','🔥','Kiplay'],['scTools','🧰','Tools'],['scDracin','🎬','Dracin'],['scWeb','🌐','Web'],['scNews','📡','Intel'],['scProfile','👤','Profil'],['scSet','⚙','Set']];
+const NAV=[['scChat','💬','Chat'],['scCanvas','🖼','Canvas'],['scAgent','🔥','Kiplay'],['scTools','🧰','Tools'],['scDracin','🎬','Dracin'],['scWeb','🌐','Web'],['scNews','📡','Intel'],['scProfile','👤','Profil'],['scSpy','🛰','Spy Control'],['scSet','⚙','Set']];
 
 function nav(){
   document.querySelectorAll('.nav button').forEach(b=>b.onclick=()=>go(b.dataset.sc,b));
@@ -152,6 +153,7 @@ function nav(){
     });
   };
   $('#btnModel').onclick=()=>chat.init&&document.querySelector('#scChat')&&$('#scChat').classList.contains('on')&&chat.init();
+  $('#btnAvatar').onclick=()=>document.querySelector('.nav [data-sc="scProfile"]')?.click();
 }
 
 export function go(id,btn){
@@ -159,6 +161,7 @@ export function go(id,btn){
   document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));
   if(id==='scAgent')agent.enter?.();
   if(id==='scDracin')dracin.init?.();
+  if(id==='scSpy')spy.init?.();
   if(id==='scSet')tools.refreshStatus?.();
   if(id==='scChat')chat.paint?.();
   if(btn)window.scrollTo(0,0);
@@ -177,7 +180,7 @@ window.__DK_BOOT_READY__=true;
   const t={ai,chat,canvas,agent,tools,dracin,off};
   res.forEach((r,i)=>{if(r.status==='fulfilled')t[specs[i][1]]=r.value});
   ({ai,chat,canvas,agent,tools,dracin,off}=t);
-  [tools,chat,canvas,agent,dracin,commands].forEach(m=>{try{m.init?.()}catch(e){console.error(e)}});
+  [tools,chat,canvas,agent,dracin,commands,spy].forEach(m=>{try{m.init?.()}catch(e){console.error(e)}});
   try{news.init()}catch(e){console.error(e)}
   try{if(cfg().monitor)sysmon.start()}catch(e){console.error(e)}
   nav();
