@@ -17,8 +17,8 @@ async function run(line){
   const arg=line.slice(cmd.length+2).trim();
   const tools=await import('./tools.js');
   switch(cmd.toLowerCase()){
+    case 'img':return tools.run('img');
     case 'help':return toast(HELP,9000);
-    case 'img':return tools.runPublic?.('img')??tools.init(), document.querySelector('[data-tool="img"]')?.click();
     case 'tts':document.querySelector('[data-tool="tts"]')?.click();return;
     case 'pdf':document.querySelector('[data-tool="pdf"]')?.click();return;
     case 'report':document.querySelector('[data-tool="report"]')?.click();return;
@@ -27,8 +27,8 @@ async function run(line){
       const n=await import('./news.js');
       const b=await n.brief();
       const chat=await import('./chat.js');
-      chat.send?.('/news');return;
-    }
+      return chat.send('Lapor intel pasar sekarang, singkat, poin per poin:\n\n'+b);
+     }
     case 'model':return $('#btnModel').click();
     case 'clear':S.set('thread',[]);return location.reload();
     case 'save':{
