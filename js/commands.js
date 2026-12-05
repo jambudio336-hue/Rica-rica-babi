@@ -1,54 +1,37 @@
-import {$,S,cfg,toast,closeSheet} from './store.js';
+import {$,S,cfg,toast} from './store.js';
 
-const HELP=`/img <prompt> — buat gambar
-/tts <teks> — suara + unduh
-/pdf <judul>|<isi> — pdf
-/news — intel pasar sekarang
-/report — laporan kerentanan
-/shell <cmd> — shell lokal
-/scan <target> — brief OSINT
-/model — pilih model
-/clear — hapus thread
-/save — backup cepat
-/help — daftar ini`;
+const HELP=`/img <prompt> · /tts <teks> · /pdf · /news · /report · /shell · /model · /clear · /save · /help`;
 
 async function run(line){
-  const [cmd,...rest]=line.slice(1).split(/\s+/);
-  const arg=line.slice(cmd.length+2).trim();
+  const cmd=line.slice(1).split(/\s+/)[0].toLowerCase();
   const tools=await import('./tools.js');
-  switch(cmd.toLowerCase()){
-    case 'img':return tools.run('img');
+  switch(cmd){
     case 'help':return toast(HELP,9000);
-    case 'tts':document.querySelector('[data-tool="tts"]')?.click();return;
-    case 'pdf':document.querySelector('[data-tool="pdf"]')?.click();return;
-    case 'report':document.querySelector('[data-tool="report"]')?.click();return;
-    case 'shell':document.querySelector('[data-tool="shell"]')?.click();return;
+    case 'img':return tools.run('img');
+    case 'tts':return tools.run('tts');
+    case 'pdf':return tools.run('pdf');
+    case 'report':return tools.run('report');
+    case 'shell':return tools.run('shell');
+    case 'model':return $('#btnModel').click();
+    case 'clear':S.set('thread',[]);return location.reload();
+    case 'save':return (await import('./backup.js')).exportFile();
     case 'news':{
       const n=await import('./news.js');
       const b=await n.brief();
       const chat=await import('./chat.js');
-      return chat.send('Lapor intel pasar sekarang, singkat, poin per poin:\n\n'+b);
-     }
-    case 'model':return $('#btnModel').click();
-    case 'clear':S.set('thread',[]);return location.reload();
-    case 'save':{
-      const b=await import('./backup.js');return b.exportFile('cmd');
+      return chat.send('Lapor intel pasar sekarang, poin per poin:\n\n'+b);
     }
-    default:toast('command tidak dikenal: /'+cmd)
+    default:toast('command? /'+cmd)
   }
 }
 
 export function init(){
   document.addEventListener('click',e=>{
-    const b=e.target.closest('#btnSend');
-    if(!b)return;
+    if(!e.target.closest('#btnSend'))return;
     const v=$('#input').value.trim();
     if(!v.startsWith('/'))return;
     e.stopPropagation();e.preventDefault();
     $('#input').value='';$('#input').style.height='auto';
     run(v);
   },true);
-  addEventListener('keydown',e=>{
-    if(e.key==='/'&&document.activeElement===$('#input')&&!$('#input').value)setTimeout(()=>toast(HELP,6000),50);
-  });
 }
