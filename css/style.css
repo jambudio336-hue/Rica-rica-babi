@@ -217,3 +217,24 @@ img{display:block}
 
 @media(max-width:360px){.toolgrid{grid-template-columns:repeat(3,1fr)}.sugg{grid-template-columns:1fr}}
 @media(min-width:620px){.stream{padding:16px 16px 4px}.msg{max-width:78%}}
+
+.spybody{flex:1;min-height:0;display:flex;gap:6px;padding:6px;overflow:hidden}
+.spycol{width:132px;flex:none;display:flex;flex-direction:column;gap:5px;min-height:0}
+.spylist{flex:1;min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:4px}
+.dv{display:flex;align-items:center;gap:5px;border:1px solid #3c1015;background:#12060a;border-radius:7px;padding:6px;color:#e8d3d4;font-size:10px;text-align:left;cursor:pointer}
+.dv.sel{border-color:#ff5566;background:#260d11}
+.dv .n{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1}
+.dv small{display:block;color:#8a6a6d;font-size:8px}
+.dv .dot{width:7px;height:7px;border-radius:50%;background:#4a2a2d;flex:none}
+.dv .dot.on{background:#31d16a;box-shadow:0 0 8px #31d16a}
+.spybar{display:flex;gap:3px;flex-wrap:wrap}
+.spybar .ico{width:100%;height:30px;font-size:12px;flex:1 1 28%}
+.spybar .danger{border-color:#7c1018;color:#ff8d95}
+.spymain{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;min-height:0}
+.spywho{font-size:10.5px;font-weight:700;color:#ffb3b9;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.spymeta{display:flex;justify-content:space-between;font-size:9px;color:#8a6a6d}
+.spystagewrap{flex:1;min-height:90px;border:1px solid #3c1015;border-radius:8px;overflow:hidden;background:#0a0406;display:flex}
+#spyStage{width:100%;height:100%;touch-action:none}
+#spyImg{width:100%;height:100%;object-fit:contain}
+#spyMap{height:34%;min-height:90px;border-radius:8px;overflow:hidden;background:#0a0406}
+#spyKeys{max-height:52px;margin:0}
