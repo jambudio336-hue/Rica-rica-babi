@@ -142,6 +142,8 @@ addEventListener('unhandledrejection',e=>toast('⚠ '+(e.reason?.message||'promi
 
 splash();
 window.__DK_BOOT_READY__=true;
+// Pasang navigasi lebih awal; jangan menunggu seluruh modul tambahan selesai diimpor.
+try{nav()}catch(e){console.error('[DK] nav init:',e);toast('Navigasi gagal: '+e.message,7000)}
 
 (async()=>{
   const specs=[['./ai.js','ai'],['./chat.js','chat'],['./canvas.js','canvas'],['./agent.js','agent'],['./tools.js','tools'],['./dracin.js','dracin'],['./offline.js','off'],['./spy.js','spy'],['./darkbridge.js','bridge'],['./commands.js','cmd']];
@@ -154,11 +156,10 @@ window.__DK_BOOT_READY__=true;
   });
   ({chat,canvas,agent,tools,dracin,off,spy,bridge}=t);
   try{bridge.init?.()}catch{}
-  [tools,chat,canvas,agent,dracin].forEach(m=>{try{m.init?.()}catch(e){console.error(e)}});
+  [tools,chat,canvas,agent,dracin].forEach((m,i)=>{try{m.init?.()}catch(e){console.error('[DK] init modul '+['tools','chat','canvas','agent','dracin'][i]+':',e);toast('Init gagal '+['tools','chat','canvas','agent','dracin'][i]+': '+(e?.message||e),7000)}});
   try{(await import('./commands.js')).init()}catch{}
   try{(await import('./news.js')).init()}catch{}
-  nav();
-  $('#setEngine').textContent=cfg().engine;
+  const engine=$('#setEngine');if(engine)engine.textContent=cfg().engine;
   window.__cv=canvas.open||(()=>toast('canvas belum siap'));
-  if(bad.length)toast('modul gagal: '+bad.join(', '),7000);
+  if(bad.length)toast('Modul gagal: '+bad.map((name)=>{const i=specs.findIndex(x=>x[0]==='./'+name);const err=i>=0?res[i].reason:null;return name+(err?' ('+(err.message||String(err))+')':'')}).join(', '),9000);
 })();
