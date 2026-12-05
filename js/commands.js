@@ -13,7 +13,7 @@ const HELP=`/img <prompt> — buat gambar
 /help — daftar ini`;
 
 async function run(line){
-  const [cmd,...rest]=line.slice(1).split(/\\s+/);
+  const [cmd,...rest]=line.slice(1).split(/\s+/);
   const arg=line.slice(cmd.length+2).trim();
   const tools=await import('./tools.js');
   switch(cmd.toLowerCase()){
