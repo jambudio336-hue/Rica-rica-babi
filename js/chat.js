@@ -17,7 +17,7 @@ function bubble(m,i){
     <button class="mini" data-copy="${i}">⧉</button>${out?'':'<button class="mini" data-regen="'+i+'">⟳</button>'}</div></div>`;
 }
 
-function paint(){
+export function paint(){
   const s=$('#stream');
   if(!thread.length){s.innerHTML=heroHTML();return}
   s.innerHTML=thread.map(bubble).join('');
@@ -136,8 +136,9 @@ export async function send(text){
     let full='';
     if(cfg().engine==='offline'){
       if(!off.active())throw new Error('model offline belum dimuat. Settings → Model offline.');
-      full=await off.chat(msgs,(t)=>{thread[idx].t=t+'';const n=node();if(n){n.innerHTML=render(t+'▌');$('#stream').scrollTop=$('#stream').scrollHeight}});
-    }else{
+      const {sysPrompt}=await import('./config.js');
+      full=await off.chat(msgs,(t)=>{thread[idx].t=t;const n=node();if(n){n.innerHTML=render(t+'▌');$('#stream').scrollTop=$('#stream').scrollHeight}},
+        null,sysPrompt({persona:cfg().persona,canvas:cfg().canvas,deep:cfg().deep,profile:cfg().profile,mem:cfg().mem}));
       full=await stream({messages:msgs,model:cfg().model,signal:ctrl.signal,
         persona:cfg().persona,canvas:cfg().canvas,deep:cfg().deep,
         onDelta:t=>{thread[idx].t=t;const n=node();if(n){n.innerHTML=render(t+'▌');$('#stream').scrollTop=$('#stream').scrollHeight}});
