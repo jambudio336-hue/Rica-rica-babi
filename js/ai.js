@@ -32,10 +32,19 @@ export async function listModels(){
 }
 
 export async function testConnection(){
+  const c=cfg(),p=PROVIDERS[c.provider]||PROVIDERS.openrouter;
+  // OpenRouter /models is public and can return 200 even with a bad key.
+  // Validate the actual Bearer token against its authenticated key endpoint.
+  if(c.provider==='openrouter'){
+    const r=await fetch(base()+'/key',{headers:headers()});
+    if(!r.ok)await apiError(r);
+    const j=await r.json();
+    return {authenticated:true,label:j.data?.label||'OpenRouter API key',remaining:j.data?.limit_remaining,base:base()};
+  }
   const r=await fetch(base()+'/models',{headers:headers()});
   if(!r.ok)await apiError(r);
   const j=await r.json();
-  return {count:Array.isArray(j.data)?j.data.length:0,base:base()};
+  return {authenticated:true,count:Array.isArray(j.data)?j.data.length:0,base:base()};
 }
 
 function body({messages,model,persona,canvas,deep}){
