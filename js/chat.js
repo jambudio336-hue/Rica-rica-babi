@@ -18,7 +18,8 @@ function bubble(m,i){
 
 export function paint(){
   const s=$('#stream');
-  thread=S.get('thread',thread)||thread;
+  // State thread hanya dimuat dari storage saat init(); jangan reload saat render,
+  // karena dapat menimpa pesan yang sedang diproses sebelum save().
   if(!thread.length){s.innerHTML=hero();return}
   s.innerHTML=thread.map(bubble).join('');
   wire(s);s.scrollTop=s.scrollHeight;
@@ -109,7 +110,13 @@ export async function send(text){
 
   try{
     let full='';
-    const onD=t=>{thread[idx].t=t;const n=node();if(n){n.innerHTML=render(t+'▌');$('#stream').scrollTop=$('#stream').scrollHeight}};
+    const onD=(_delta,full)=>{
+      const msg=thread[idx];
+      if(!msg)return;
+      msg.t=full;
+      const n=node();
+      if(n){n.innerHTML=render(full+'▌');$('#stream').scrollTop=$('#stream').scrollHeight}
+    };
     if(cfg().engine==='offline'){
       if(!off.active())throw new Error('model offline belum dimuat');
       full=await off.chat(msgs,onD,null,sysPrompt({persona:cfg().persona,canvas:cfg().canvas,deep:cfg().deep,profile:cfg().profile,mem:cfg().mem}));
