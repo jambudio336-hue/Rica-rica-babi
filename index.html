@@ -32,7 +32,6 @@
 </div>
 
 <div class="app" id="app" hidden>
-
   <header class="topbar">
     <button class="ico" id="btnMenu" aria-label="Menu">☰</button>
     <div class="brand"><img src="samsu.png" alt=""><div><b>DarkK1pL4Y</b> <i>Ai</i><small id="engTag">engine: idle</small></div></div>
@@ -41,65 +40,21 @@
   </header>
 
   <main class="screens">
-
-   <section class="screen" id="scSpy">
-    <div class="subbar">
-      <button class="ico" id="spyRefresh">⟳</button>
-      <button class="chip" id="spyRelay">relay</button>
-      <span class="sp">devices <b id="spyCount">0</b></span>
-      <button class="chip" id="spyBecome">jadi agent</button>
-      <button class="chip" id="spyBuild">build</button>
-    </div>
-    <div class="spybody">
-      <div class="spycol">
-        <div class="spylist" id="spyList"></div>
-        <div class="spybar">
-          <button class="ico" id="spyCamF">🤳</button>
-          <button class="ico" id="spyCamB">📸</button>
-          <button class="ico" id="spyShot">🖥</button>
-          <button class="ico" id="spyTorch">🔦</button>
-          <button class="ico" id="spyLoc">📍</button>
-        </div>
-        <div class="spybar">
-          <button class="ico" id="spyMirror">📡</button>
-          <button class="ico" id="spyTalk">🎙</button>
-          <button class="ico" id="spyLock">🔒</button>
-          <button class="ico" id="spyWall">🖼</button>
-          <button class="ico" id="spyDraw">✏</button>
-          <button class="ico" id="spyDump">🗂</button>
-          <button class="ico danger" id="spyDel">🗑</button>
-        </div>
-      </div>
-      <div class="spymain">
-        <div class="spywho" id="spyWho">belum ada device dipilih</div>
-        <div class="spyinfo" id="spyInfo">—</div>
-        <div class="spymeta"><span id="spyPos">—</span><span id="spyBatt">—</span></div>
-        <div class="spystagewrap">
-          <canvas id="spyStage"></canvas>
-          <img id="spyImg" hidden alt="">
-        </div>
-        <div id="spyMap"></div>
-        <pre class="mono" id="spyKeys"></pre>
-      </div>
-    </div>
-  </section>
-    
   <section class="screen on" id="scChat">
     <div class="stream" id="stream"></div>
     <div class="attbar" id="attbar" hidden></div>
     <div class="composer">
       <div class="crow">
-        <button class="ico" id="btnAttach" aria-label="Lampirkan">📎</button>
+        <button class="ico" id="btnAttach">📎</button>
         <input type="file" id="file" hidden multiple accept="image/*,.txt,.json,.js,.py,.md,.csv,.html,.css,.pdf">
         <textarea id="input" rows="1" placeholder="Tulis perintah…"></textarea>
-        <button class="ico" id="btnStop" hidden aria-label="Stop">⏹</button>
-        <button class="send" id="btnSend" aria-label="Kirim">➤</button>
+        <button class="ico" id="btnStop" hidden>⏹</button>
+        <button class="send" id="btnSend">➤</button>
       </div>
       <div class="cmodes">
         <button class="mode" id="btnCanvasMode">◧ CANVAS</button>
         <button class="mode" id="btnDeep">◈ DEEP</button>
-        <span class="sp"></span>
-        <span class="tid">DK v4.0</span>
+        <span class="sp"></span><span class="tid">DK v4.1</span>
       </div>
     </div>
   </section>
@@ -128,10 +83,7 @@
       <div class="orb" id="orb"><img src="samsu.png" alt=""><span class="ring"></span><span class="ring r2"></span></div>
       <h3 id="agName">AGEN KIPLAY</h3>
       <p id="agState">siaga</p>
-      <div class="switch2">
-        <button class="on" data-mode="kiplay">AGEN KIPLAY</button>
-        <button data-mode="cyber">MAS KIPLAY CYBER</button>
-      </div>
+      <div class="switch2"><button class="on" data-mode="kiplay">AGEN KIPLAY</button><button data-mode="cyber">MAS KIPLAY CYBER</button></div>
     </div>
     <div class="agentlog" id="agentLog"></div>
     <div class="agentctl">
@@ -173,13 +125,9 @@
     <div class="subbar">
       <button class="tab on" data-src="dramabox">DRAMABOX</button>
       <button class="tab" data-src="bstation">ANIME</button>
-      <span class="sp"></span>
-      <button class="ico" id="drOpen">↗</button>
+      <span class="sp"></span><button class="ico" id="drOpen">↗</button>
     </div>
-    <div class="subbar">
-      <input id="drq" placeholder="cari judul…">
-      <button class="ico" id="drGo">🔍</button>
-    </div>
+    <div class="subbar"><input id="drq" placeholder="cari judul…"><button class="ico" id="drGo">🔍</button></div>
     <div class="drgrid" id="drGrid"></div>
     <div class="drplayer" id="drPlayer" hidden>
       <div class="drhead"><button class="ico" id="drBack">←</button><span id="drTitle"></span></div>
@@ -201,11 +149,53 @@
     <iframe id="webFrame" src="https://web-check.xyz/" allow="clipboard-write; fullscreen"></iframe>
   </section>
 
+  <section class="screen" id="scSpy">
+    <div class="subbar">
+      <button class="ico" id="spyRefresh">⟳</button>
+      <button class="chip" id="spyRelay">relay</button>
+      <span class="sp">devices <b id="spyCount">0</b></span>
+      <button class="chip" id="spyBecome">jadi agent</button>
+      <button class="chip" id="spyBuild">build</button>
+    </div>
+    <div class="spybody">
+      <div class="spycol">
+        <div class="spylist" id="spyList"></div>
+        <div class="spybar">
+          <button class="ico" id="spyCamF">🤳</button>
+          <button class="ico" id="spyCamB">📸</button>
+          <button class="ico" id="spyShot">🖥</button>
+          <button class="ico" id="spyMirror">📡</button>
+          <button class="ico" id="spyTorch">🔦</button>
+          <button class="ico" id="spyLoc">📍</button>
+        </div>
+        <div class="spybar">
+          <button class="ico" id="spyTalk">🎙</button>
+          <button class="ico" id="spyLock">🔒</button>
+          <button class="ico" id="spyWall">🖼</button>
+          <button class="ico" id="spyDraw">✏</button>
+          <button class="ico" id="spyDump">🗂</button>
+          <button class="ico danger" id="spyDel">🗑</button>
+        </div>
+      </div>
+      <div class="spymain">
+        <div class="spywho" id="spyWho">belum ada device dipilih</div>
+        <div class="spyinfo" id="spyInfo">—</div>
+        <div class="spymeta"><span id="spyPos">—</span><span id="spyBatt">—</span></div>
+        <div class="spystagewrap">
+          <canvas id="spyStage"></canvas>
+          <img id="spyImg" hidden alt="">
+        </div>
+        <div id="spyMap"></div>
+        <pre class="mono" id="spyKeys"></pre>
+      </div>
+    </div>
+  </section>
+
   <section class="screen" id="scNews">
     <div class="subbar"><b class="sbt">INTEL PASAR</b><span class="sp"></span><button class="ico" id="newsGo">⟳</button></div>
     <div class="setlist" id="newsOut"><div class="hint">tekan ⟳ buat pindai</div></div>
     <div class="subbar"><b class="sbt">WAKTU SHOLAT</b><span class="sp"></span><button class="ico" id="sholatGo">📍</button></div>
-    <div class="setlist" id="sholatOut"><div class="hint">tekan 📍 buat jadwal dari lokasi lo</div></div>
+    <div class="setlist" id="sholatOut"><div class="hint">tekan 📍 buat jadwal</div></div>
   </section>
 
   <section class="screen" id="scProfile">
@@ -215,7 +205,7 @@
       <label class="fld"><span>Usia</span><input id="profAge" type="number" inputmode="numeric" placeholder="17"></label>
       <label class="fld"><span>Gender</span><select id="profGender"><option value="">—</option><option>Laki-laki</option><option>Perempuan</option><option>Lainnya</option></select></label>
       <button class="btn" id="profSave">SIMPAN IDENTITAS</button>
-      <div class="hint">Tersimpan di localStorage device lo. AI bakal manggil lo pakai nama ini.</div>
+      <div class="hint">Tersimpan di localStorage device lo.</div>
     </div>
   </section>
 
@@ -225,16 +215,15 @@
       <div class="setrow"><div><b>Model offline</b><small>unduh sekali, jalan tanpa internet</small></div><button class="chip" id="setOffline">kelola</button></div>
       <div class="setrow"><div><b>API Key</b><small>semua provider, disimpan lokal</small></div><button class="chip" id="setKey">kosong</button></div>
       <div class="setrow"><div><b>Suara agen</b><small>pilih voice id-ID</small></div><button class="chip" id="setVoice">pilih</button></div>
-      <div class="setrow"><div><b>Suara AI</b><small>TTS agen nyala/mati</small></div><button class="chip" id="setFx">aktif</button></div>
+      <div class="setrow"><div><b>Suara AI</b><small>TTS agen</small></div><button class="chip" id="setFx">aktif</button></div>
       <div class="setrow"><div><b>Efek horor</b><small>getar + flash + sirine</small></div><button class="chip" id="setHorror">aktif</button></div>
       <div class="setrow"><div><b>Laporan berita</b><small>auto intel pasar</small></div><button class="chip" id="setNews">aktif</button></div>
-      <div class="setrow"><div><b>Izin penuh device</b><small>sekali klik, semua fitur nyala</small></div><button class="chip" id="setPerm">minta</button></div>
+      <div class="setrow"><div><b>Izin penuh device</b><small>sekali klik</small></div><button class="chip" id="setPerm">minta</button></div>
       <div class="setrow"><div><b>Build APK</b><small>GitHub Actions</small></div><button class="chip" id="setBuild">buka</button></div>
       <div class="setrow"><div><b>Hapus semua data</b><small>reset total</small></div><button class="chip danger" id="setReset">reset</button></div>
-      <div class="setrow"><div><b>Tentang</b><small>DarkK1pL4Y Ai v4.0</small></div><span class="chip">Kiplay</span></div>
+      <div class="setrow"><div><b>Tentang</b><small>DarkK1pL4Y Ai v4.1</small></div><span class="chip">Kiplay</span></div>
     </div>
   </section>
-
   </main>
 
   <nav class="nav">
@@ -251,18 +240,33 @@
 <div class="toast" id="toast" hidden></div>
 
 <script>
-(function(){
-  window.__DK_BOOT_READY__=false;window.__DK_BOOT_ERROR__='';
-  if('serviceWorker' in navigator)navigator.serviceWorker.register('./sw.js').then(r=>r.update()).catch(e=>{window.__DK_BOOT_ERROR__=e.message});
-  addEventListener('error',e=>{window.__DK_BOOT_ERROR__=e.message||'load error'},true);
-  addEventListener('unhandledrejection',e=>{window.__DK_BOOT_ERROR__=e.reason?.message||'promise'});
-  setTimeout(function(){
-    if(window.__DK_BOOT_READY__)return;
-    var s=document.getElementById('splash');
-    if(s)s.innerHTML='<div style="padding:24px;text-align:center;font:13px system-ui;color:#f5e9e9"><b style="color:#ff5566">STARTUP GAGAL</b><pre style="white-space:pre-wrap;text-align:left;color:#ff9aa0;font-size:11px">'+(window.__DK_BOOT_ERROR__||'modul tidak termuat')+'</pre><button onclick="location.reload()" style="margin-top:10px;padding:12px 18px;border:0;border-radius:9px;background:#c3101a;color:#000;font-weight:800">MUAT ULANG</button></div>';
-  },8000);
-})();
+window.__DK_BOOT_READY__=false;
+window.__DK_BOOT_ERROR__='';
+addEventListener('error',e=>{
+  if(e.target&&e.target.tagName==='SCRIPT')window.__DK_BOOT_ERROR__='404: '+(e.target.src||'').split('/').pop();
+  else if(e.message)window.__DK_BOOT_ERROR__=e.message;
+},true);
+addEventListener('unhandledrejection',e=>{window.__DK_BOOT_ERROR__=e.reason?.message||String(e.reason)});
+
+function dkFail(msg){
+  var s=document.getElementById('splash');if(!s)return;
+  s.innerHTML='<div style="max-width:330px;padding:22px;text-align:center;font:13px system-ui;color:#f5e9e9">'+
+  '<b style="color:#ff5566">STARTUP GAGAL</b>'+
+  '<p style="line-height:1.5;color:#c9aeb0">File aplikasi belum lengkap di server.</p>'+
+  '<pre style="white-space:pre-wrap;text-align:left;color:#ff9aa0;font-size:11px;background:#16090b;padding:10px;border-radius:8px">'+(msg||'?')+'</pre>'+
+  '<button onclick="location.reload()" style="margin-top:10px;padding:12px 18px;border:0;border-radius:9px;background:#c3101a;color:#000;font-weight:800">MUAT ULANG</button></div>';
+}
+
+setTimeout(()=>{if(!window.__DK_BOOT_READY__)dkFail(window.__DK_BOOT_ERROR__||'js/boot.js tidak termuat')},9000);
+
+addEventListener('load',()=>{
+  if(!('serviceWorker' in navigator))return;
+  fetch('sw.js',{method:'HEAD'}).then(r=>{
+    if(!r.ok)throw new Error('sw.js HTTP '+r.status);
+    return navigator.serviceWorker.register('./sw.js',{scope:'./'});
+  }).then(reg=>reg.update()).catch(e=>{window.__DK_SW_ERR__=e.message});
+});
 </script>
-<script type="module" src="js/boot.js?v=dk-v14"></script>
+<script type="module" src="js/boot.js?v=dk-v15" onerror="window.__DK_BOOT_ERROR__='js/boot.js 404'"></script>
 </body>
 </html>
