@@ -7,6 +7,7 @@ import {PROVIDERS,APP} from './config.js';
 
 export function init(){
   document.querySelectorAll('#toolGrid [data-tool]').forEach(b=>b.onclick=()=>run(b.dataset.tool));
+  $('#spyMirror')?.addEventListener('click',()=>{});
   $('#sholatGo').onclick=sholat;
   $('#newsGo').onclick=news;
   $('#profSave').onclick=saveProfile;
