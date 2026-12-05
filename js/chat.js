@@ -49,7 +49,7 @@ function wire(root){
 export function init(){
   thread=S.get('thread',[])||[];
   paint();
-  $('#btnSend').onclick=send;
+  $('#btnSend').onclick=()=>send();
   $('#btnStop').onclick=stop;
   $('#btnAttach').onclick=()=>$('#file').click();
   $('#file').onchange=onFiles;
