@@ -1,82 +1,76 @@
-import {$,esc,toast} from './store.js';
+import {$,toast,sheet,closeSheet} from './store.js';
 
-let files={},cur=null;
+let files=[];
 
-export function extract(text){
-  const fs={};
-  const re=/```(\w+)?\n([\s\S]*?)```/g;let m,i=0;
-  while((m=re.exec(text))){
-    const body=m[2];
-    const named=body.match(/^\s*(?:\/\/|#|<!--)\s*([\w./-]+\.[a-z0-9]{1,6})\s*(?:-->)?\s*\n/i);
-    const name=named?named[1]:`file-${++i}.${ext(m[1])}`;
-    fs[name]=named?body.slice(named[0].length):body;
-  }
-  return fs;
-}
-const ext=l=>({html:'html',javascript:'js',js:'js',css:'css',python:'py',py:'py',json:'json',bash:'sh',sh:'sh',typescript:'ts',jsx:'jsx',tsx:'tsx'}[l]||'txt');
-
-export function open(text){
-  const fs=extract(text);
-  const keys=Object.keys(fs);
-  if(!keys.length){toast('nggak ada blok kode di balasan itu');return}
-  files=fs;cur=keys[0];
-  const idx=keys.find(k=>/index\.html$|main\.html$/.test(k))||keys[0];
-  cur=idx;
-  renderTree(keys);
-  $('#cvInfo').textContent=`${keys.length} file · ${keys.join(' · ').slice(0,90)}`;
-  run();
-  document.querySelector('.nav [data-sc="scCanvas"]').click();
-}
-
-function renderTree(keys){
-  $('#cvCode').innerHTML=keys.map(k=>
-    `<a href="#" data-f="${esc(k)}" style="color:${k===cur?'#ff6a6a':'#8d7679'};display:block;padding:3px 0">${esc(k)}</a>`).join('');
-  $('#cvCode').querySelectorAll('[data-f]').forEach(a=>a.onclick=e=>{
-    e.preventDefault();cur=a.dataset.f;renderTree(keys);run();
+export function init(){
+  $('#cvRun').onclick=run;
+  $('#cvZip').onclick=zip;
+  $('#cvCopy').onclick=()=>{
+    navigator.clipboard?.writeText(files.map(f=>`// ${f.name}\n${f.code}`).join('\n\n'));toast('semua source disalin');
+  };
+  $('#cvFiles').onclick=list;
+  document.querySelectorAll('#scCanvas .tab').forEach(t=>t.onclick=()=>{
+    document.querySelectorAll('#scCanvas .tab').forEach(x=>x.classList.toggle('on',x===t));
+    document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='pane'+(t.dataset.pane==='prev'?'Prev':'Code')));
+    if(t.dataset.pane==='code')render();
   });
+}
+
+export function setFiles(f){
+  files=f.map(x=>({name:x.name||'index.html',code:x.code||''}));
+  render();info();
+}
+export function open(){
+  document.querySelector('.nav [data-sc="scCanvas"]')?.click();
+}
+function info(){const el=$('#cvInfo');if(el)el.textContent=files.length?files.map(f=>f.name).join(' · '):'belum ada artefak'}
+function render(){
+  $('#cvCode').textContent=files.map(f=>`/* ===== ${f.name} ===== */\n${f.code}`).join('\n\n')||'// kosong';
+}
+
+function entry(){
+  return files.find(f=>/index\.html$/i.test(f.name))||files.find(f=>/\.html$/i.test(f.name))||files[0];
+}
+
+function buildDoc(){
+  const main=entry();if(!main)return '<h1>kosong</h1>';
+  if(/\.html?$/i.test(main.name)){
+    let html=main.code;
+    files.filter(f=>f!==main).forEach(f=>{
+      if(/\.css$/i.test(f.name))html=html.replace(new RegExp(`<link[^>]+href=["'](?:\\./)?${f.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}["'][^>]*>`,'<style>'+f.code+'</style>');
+      if(/\.js$/i.test(f.name))html=html.replace(new RegExp(`<script[^>]+src=["'](?:\\./)?${f.name.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')}["'][^>]*><\\/script>`,'<script>'+f.code+'<\/script>');
+    });
+    return html;
+  }
+  const css=files.filter(f=>/\.css$/.test(f.name)).map(f=>f.code).join('\n');
+  const js=files.filter(f=>/\.js$/.test(f.name)).map(f=>f.code).join('\n;\n');
+  return `<!doctype html><meta charset="utf-8"><style>${css}</style><body>${main.code}</body><script>${js}<\/script>`;
 }
 
 function run(){
-  const html=files['index.html']||files[cur];
-  if(!html||!cur) return;
-  if(/\.html?$/.test(cur)||files['index.html']){
-    let doc=files['index.html']||'<!DOCTYPE html><html><body></body></html>';
-    doc=doc.replace(/<link[^>]+href="([^"]+\.css)"[^>]*>/g,(m,p)=>{
-      const k=Object.keys(files).find(f=>f.endsWith(p.replace('./','')));
-      return k?`<style>${files[k]}</style>`:m;
-    });
-    doc=doc.replace(/<script[^>]+src="([^"]+\.js)"[^>]*><\/script>/g,(m,p)=>{
-      const k=Object.keys(files).find(f=>f.endsWith(p.replace('./','')));
-      return k?`<script>${files[k]}<\/script>`:m;
-    });
-    $('#cvFrame').srcdoc=doc;
-    document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.pane==='prev'));
-    document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='panePrev'));
-  }else{
-    showCode();
-  }
-}
-function showCode(){
-  $('#cvCode').textContent=files[cur]||'';
-  document.querySelectorAll('.tab').forEach(t=>t.classList.toggle('on',t.dataset.pane==='code'));
-  document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='paneCode'));
+  if(!files.length)return toast('belum ada artefak');
+  $('#cvFrame').srcdoc=buildDoc();
+  document.querySelector('#scCanvas .tab[data-pane="prev"]').click();
 }
 
-export function init(){
-  document.querySelectorAll('.tab').forEach(t=>t.onclick=()=>{
-    document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===t));
-    document.querySelectorAll('.pane').forEach(p=>p.classList.toggle('on',p.id==='pane'+t.dataset.pane.replace(/^\w/,c=>c.toUpperCase())));
-    if(t.dataset.pane==='code')showCode();
+function list(){
+  sheet('ARTEFAK',files.map((f,i)=>`<div class="row"><span class="n">${f.name}</span><button class="chip" data-d="${i}">unduh</button></div>`).join(''),b=>{
+    b.querySelectorAll('[data-d]').forEach(x=>x.onclick=()=>{
+      const f=files[+x.dataset.d];
+      const a=document.createElement('a');
+      a.href=URL.createObjectURL(new Blob([f.code],{type:'text/plain'}));
+      a.download=f.name.split('/').pop();a.click();
+    });
   });
-  $('#cvRun').onclick=run;
-  $('#cvCopy').onclick=()=>{navigator.clipboard.writeText(files[cur]||'');toast('file disalin')};
-  $('#cvZip').onclick=async()=>{
-    if(!Object.keys(files).length)return toast('kosong');
-    const {default:JSZip}=await import('https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js');
-    const z=new JSZip();
-    Object.entries(files).forEach(([k,v])=>z.file(k,v));
-    const b=await z.generateAsync({type:'blob'});
-    const a=document.createElement('a');a.href=URL.createObjectURL(b);
-    a.download='darkk1pl4y-artefak.zip';a.click();toast('zip dibuat');
-  };
+}
+
+async function zip(){
+  if(!files.length)return toast('belum ada artefak');
+  const {default:JSZip}=await import('https://cdn.jsdelivr.net/npm/jszip@3.10.1/+esm');
+  const z=new JSZip();
+  files.forEach(f=>z.file(f.name,f.code));
+  const blob=await z.generateAsync({type:'blob'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);a.download='darkk1pl4y-artefak.zip';a.click();
+  toast('zip dibuat');
 }
