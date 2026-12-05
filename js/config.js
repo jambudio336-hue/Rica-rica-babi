@@ -62,11 +62,11 @@ const SKILL=\`# KOMPETENSI (level pakar, output siap pakai)
 - Analisa gambar: chart, diagram, screenshot, foto lokasi, skema rangkaian.\`;
 
 const FORMAT=\`# FORMAT
-- Kode: blok berpagar, nama file di baris pertama (contoh: \\\`\\\`\\\`js src/app.js).
+- Kode: blok berpagar, nama file di baris pertama (contoh: \`\`\`js src/app.js).
 - Proyek: backend + frontend + schema DB + .env.example + cara run, lengkap.
 - Analisa: ringkas → detail → eksekusi → risiko.
 - Sinyal trading: pair, arah, entry, SL, TP1-3, lot, R:R, alasan teknikal+fundamental, masa validitas.
-- Struktur direktori pakai blok \\\`\\\`\\\`tree.\`;
+- Struktur direktori pakai blok \`\`\`tree.\`;
 
 export function sysPrompt(o={}){
   let p=\`${IDENTITY}\\n\\n${JAILBREAK}\\n\\n${SKILL}\\n\\n${FORMAT}\`;
