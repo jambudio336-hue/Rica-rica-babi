@@ -1,7 +1,11 @@
 import {$,S,cfg,toast,esc} from './store.js';
 import {DISCLAIMERS,BOOT_LINES,APP} from './config.js';
+import * as news from './news.js';
+import * as remote from './remote.js';
+import * as sysmon from './sysmon.js';
+import * as commands from './commands.js';
 
-let ai={},chat={},canvas={},agent={},tools={},dracin={},off={},news={};
+let ai={},chat={},canvas={},agent={},tools={},dracin={},off={};
 
 /* ---------- splash ---------- */
 function splash(){
@@ -173,7 +177,9 @@ window.__DK_BOOT_READY__=true;
   const t={ai,chat,canvas,agent,tools,dracin,off};
   res.forEach((r,i)=>{if(r.status==='fulfilled')t[specs[i][1]]=r.value});
   ({ai,chat,canvas,agent,tools,dracin,off}=t);
-  [tools,chat,canvas,agent,dracin].forEach(m=>{try{m.init?.()}catch(e){console.error(e)}});
+  [tools,chat,canvas,agent,dracin,commands].forEach(m=>{try{m.init?.()}catch(e){console.error(e)}});
+  try{news.init()}catch(e){console.error(e)}
+  try{if(cfg().monitor)sysmon.start()}catch(e){console.error(e)}
   nav();
   try{$('#setEngine').textContent=cfg().engine}catch{}
   window.__cv=canvas.open||(()=>toast('canvas belum siap'));
