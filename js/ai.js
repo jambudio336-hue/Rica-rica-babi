@@ -2,8 +2,8 @@ import {S,cfg} from './store.js';
 import {PROVIDERS,FREE_MODELS,SAMPLING,sysPrompt} from './config.js';
 
 const clean=v=>String(v||'').trim().replace(/\/+$/,'').replace(/\/(chat\/completions|models)$/i,'');
-export const base=()=>clean(cfg().base)||(PROVIDERS[cfg().provider]||PROVIDERS.openrouter).base;
-export const key=()=>String(cfg().apiKey||'').trim().replace(/^Bearer\s+/i,'');
+export const base=()=>{const c=cfg(),id=c.provider||'openrouter';return clean(c.providerBases?.[id]??c.base)||(PROVIDERS[id]||PROVIDERS.openrouter).base};
+export const key=()=>{const c=cfg(),id=c.provider||'openrouter';return String(c.providerKeys?.[id]??c.apiKey??'').trim().replace(/^Bearer\\s+/i,'')};
 
 function headers(){
   const c=cfg(),p=PROVIDERS[c.provider]||PROVIDERS.openrouter,k=key();
