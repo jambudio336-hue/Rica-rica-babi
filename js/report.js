@@ -27,7 +27,7 @@ export function form(){
       <select id="rAC"><option value="L">AC Low</option><option value="H">AC High</option></select>
       <select id="rPR"><option value="N">PR None</option><option value="L">PR Low</option><option value="H">PR High</option></select>
       <select id="rUI"><option value="N">UI None</option><option value="R">UI Required</option></select>
-      <select id="rS"><option value="U">Scope Unchanged</option><option value="C">Scope Changed</option></select>
+      <select id="rScope"><option value="U">Scope Unchanged</option><option value="C">Scope Changed</option></select>
     </div>
     <div class="btnrow">
       <select id="rC"><option value="H">C High</option><option value="L">C Low</option><option value="N">C None</option></select>
@@ -38,7 +38,7 @@ export function form(){
     <pre class="mono" id="rOut" style="margin-top:8px">—</pre>`,
     ()=>{
       const grab=()=>{
-        const v={AV:$('#rAV').value,AC:$('#rAC').value,PR:$('#rPR').value,UI:$('#rUI').value,S:$('#rS').value,
+        const v={AV:$('#rAV').value,AC:$('#rAC').value,PR:$('#rPR').value,UI:$('#rUI').value,S:$('#rScope').value,
           C:$('#rC').value,I:$('#rIi').value,A:$('#rAa').value};
         const {score,sev}=cvss(v);
         const id='DK-'+Date.now().toString(36).toUpperCase();
