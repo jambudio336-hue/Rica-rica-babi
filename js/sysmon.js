@@ -1,6 +1,6 @@
 import {S,cfg,toast} from './store.js';
 
-let timer=null,prayTimer=null,lastNet='',lastIp='',lastBatt=100,geoWatch=null;
+let timer=null,prayTimer=null,lastNet='',lastIp='',lastBatt=100,geoWatch=null,battObj=null,battCheck=null,netObj=null,netCheck=null;
 
 async function notify(t,b){
   if(Notification.permission!=='granted')return;
@@ -20,6 +20,8 @@ async function battWatch(){
     b._was=b.charging;lastBatt=p;
     const el=document.getElementById('monBatt');if(el)el.textContent=p+'%'+(b.charging?' ⚡':'');
   };
+  if(battObj&&battCheck){battObj.removeEventListener('levelchange',battCheck);battObj.removeEventListener('chargingchange',battCheck)}
+  battObj=b;battCheck=check;
   b.addEventListener('levelchange',check);b.addEventListener('chargingchange',check);check();
 }
 
@@ -35,6 +37,8 @@ function netWatch(){
     if(now)lastIp=now;
     const ipEl=document.getElementById('monIp');if(ipEl)ipEl.textContent=now||'—';
   };
+  if(netObj&&netCheck)netObj.removeEventListener?.('change',netCheck);
+  netObj=c;netCheck=check;
   check();c.addEventListener?.('change',check);
 }
 
@@ -85,7 +89,11 @@ export async function start(){
 export function stop(){
   clearInterval(timer);clearInterval(prayTimer);
   if(geoWatch!=null)navigator.geolocation.clearWatch(geoWatch);
-  geoWatch=null;toast('monitor mati');
+  geoWatch=null;
+  if(battObj&&battCheck){battObj.removeEventListener('levelchange',battCheck);battObj.removeEventListener('chargingchange',battCheck)}
+  if(netObj&&netCheck)netObj.removeEventListener?.('change',netCheck);
+  battObj=null;battCheck=null;netObj=null;netCheck=null;
+  toast('monitor mati');
 }
 
 export const running=()=>!!timer;
