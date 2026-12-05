@@ -1,0 +1,35 @@
+DarkK1pL4Y Source-Available License (DKSL) 1.0
+Copyright (c) 2026 Mas Kiplay Holqin Aleavodkabilla
+
+1. IZIN
+   Lo boleh pakai, modifikasi, dan distribusikan ulang salinan aplikasi ini,
+   baik source maupun build, asalkan:
+   a. Nama "DarkK1pL4Y" dan kredit pencipta tetap utuh di README dan di
+      layar "Tentang" aplikasi.
+   b. Salinan modifikasi tetap membawa lisensi ini tanpa perubahan.
+   c. Versi modifikasi diberi penanda jelas (contoh: 4.0.0-mod).
+
+2. BATASAN
+   a. Dilarang menjual build tanpa izin tertulis.
+   b. Dilarang menghapus identitas agen "Kiplay Intelegen Nusantara".
+   c. Dilarang mengklaim penciptaan penuh atas karya asli.
+   d. Ikon aplikasi (samsu.png) tidak boleh diganti tanpa alasan kuat.
+
+3. KODE PIHAK KETIGA
+   wllama, jsPDF, JSZip, Leaflet, exifr, tesseract.js, Capacitor, serta model
+   GGUF berjalan di bawah lisensi masing-masing. Model AI adalah milik
+   pembuatnya, bukan milik proyek ini.
+
+4. TANPA JAMINAN
+   Perangkat lunak disediakan "APA ADANYA". Tidak ada jaminan cocok untuk
+   keperluan tertentu. Penulis tidak bertanggung jawab atas kerusakan
+   perangkat, kehilangan data, atau konsekuensi hukum dari pemakaian,
+   termasuk aktivitas pemindaian dan pengujian terhadap sistem yang bukan
+   milik pengguna.
+
+5. ATRIBUSI
+   Setiap fork wajib mencantumkan:
+   "Berdasarkan DarkK1pL4Y karya Mas Kiplay Holqin Aleavodkabilla."
+
+6. PENGHENTIAN
+   Hak di atas berhenti otomatis bila salah satu poin dilanggar.
