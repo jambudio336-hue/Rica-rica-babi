@@ -55,6 +55,15 @@ function rules(s,mm){
   const risk=Math.abs(entry-sl);
   const safe=risk>0?risk:entry*0.001;
   const lot=((mm.balance*mm.riskPct/100)/safe).toFixed(3);
+  const rr=tp.map(p=>(Math.abs(p-entry)/safe).toFixed(2));
+  const alasan=[
+    'Trend: '+s.trend,
+    'RSI(14): '+s.rsi.toFixed(1),
+    'EMA20 / EMA50: '+s.e20.toFixed(3)+' / '+s.e50.toFixed(3),
+    'ATR(14): '+s.atr.toFixed(3),
+    'Risk: '+mm.riskPct+'% dari balance'
+  ];
+  return {dir,entry,sl,tp,lot,rr:rr[1]||rr[0]||'0.00',alasan};
 }
 
 export async function signal(sym,tf){
