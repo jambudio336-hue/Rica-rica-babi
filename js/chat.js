@@ -174,7 +174,7 @@ async function regen(i){
   await send(q.t);
 }
 
-async function modelSheet(){
+export async function modelSheet(){
   if(cfg().engine==='offline'){
     sheet('MODEL OFFLINE',off.MODELS.map(m=>`<div class="row"><span class="n"><b>${esc(m.name)}</b><br><small>${m.size} · ${m.note}</small></span><button class="chip" data-l="${m.id}">pakai</button></div>`).join(''),
       b=>b.querySelectorAll('[data-l]').forEach(x=>x.onclick=async()=>{
