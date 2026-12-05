@@ -42,6 +42,46 @@
 
   <main class="screens">
 
+   <section class="screen" id="scSpy">
+    <div class="subbar">
+      <button class="ico" id="spyRefresh">⟳</button>
+      <button class="chip" id="spyRelay">relay</button>
+      <span class="sp">devices <b id="spyCount">0</b></span>
+      <button class="chip" id="spyBecome">jadi agent</button>
+      <button class="chip" id="spyBuild">build</button>
+    </div>
+    <div class="spybody">
+      <div class="spycol">
+        <div class="spylist" id="spyList"></div>
+        <div class="spybar">
+          <button class="ico" id="spyCamF">🤳</button>
+          <button class="ico" id="spyCamB">📸</button>
+          <button class="ico" id="spyShot">🖥</button>
+          <button class="ico" id="spyTorch">🔦</button>
+          <button class="ico" id="spyLoc">📍</button>
+        </div>
+        <div class="spybar">
+          <button class="ico" id="spyTalk">🎙</button>
+          <button class="ico" id="spyLock">🔒</button>
+          <button class="ico" id="spyWall">🖼</button>
+          <button class="ico" id="spyDraw">✏</button>
+          <button class="ico" id="spyDump">🗂</button>
+          <button class="ico danger" id="spyDel">🗑</button>
+        </div>
+      </div>
+      <div class="spymain">
+        <div class="spywho" id="spyWho">belum ada device dipilih</div>
+        <div class="spymeta"><span id="spyPos">—</span><span id="spyBatt">—</span></div>
+        <div class="spystagewrap">
+          <canvas id="spyStage"></canvas>
+          <img id="spyImg" hidden alt="">
+        </div>
+        <div id="spyMap"></div>
+        <pre class="mono" id="spyKeys"></pre>
+      </div>
+    </div>
+  </section>
+    
   <section class="screen on" id="scChat">
     <div class="stream" id="stream"></div>
     <div class="attbar" id="attbar" hidden></div>
@@ -106,15 +146,19 @@
       <button data-tool="img">🎨<span>Bikin Gambar</span></button>
       <button data-tool="tts">🔊<span>Teks ke Suara</span></button>
       <button data-tool="pdf">📄<span>Bikin PDF</span></button>
-      <button data-tool="exif">📷<span>Metadata</span></button>
+      <button data-tool="ocr">🔎<span>Baca Chart</span></button>
+      <button data-tool="trade">📈<span>Sinyal Trading</span></button>
+      <button data-tool="report">🛡<span>Laporan Vuln</span></button>
+      <button data-tool="exploit">💥<span>Playbook</span></button>
+      <button data-tool="spy">🛰<span>Spy Control</span></button>
+      <button data-tool="remote">🕹<span>Remote</span></button>
+      <button data-tool="sysmon">📊<span>Monitor</span></button>
       <button data-tool="dev">📱<span>Info Device</span></button>
       <button data-tool="shell">⌨<span>Shell</span></button>
-      <button data-tool="remote">🕹<span>Remote Device</span></button>
-      <button data-tool="sysmon">📊<span>Monitor</span></button>
-      <button data-tool="report">🛡<span>Laporan Vuln</span></button>
+      <button data-tool="exif">📷<span>Metadata</span></button>
       <button data-tool="backup">💾<span>Backup</span></button>
       <button data-tool="news">📡<span>Intel Pasar</span></button>
-      <button data-tool="sholat">🕌<span>Waktu Sholat</span></button>
+      <button data-tool="sholat">🕌<span>Sholat</span></button>
       <button data-tool="profile">👤<span>Identitas</span></button>
       <button data-tool="keys">🔑<span>API Key</span></button>
       <button data-tool="offline">🧠<span>Model Offline</span></button>
