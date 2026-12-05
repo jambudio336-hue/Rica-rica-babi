@@ -27,18 +27,23 @@ export async function info(){
 
 let torchStream=null,torchTimer=null;
 export async function torch(on){
-  if(on===false||torchStream){
-    torchStream?.getTracks().forEach(t=>t.stop());
-    clearInterval(torchTimer);torchStream=null;torchTimer=null;
+  if(on===false){
+    clearInterval(torchTimer);torchTimer=null;
+    if(window.DarkDevice?.torch){await native('torch',false)}
+    torchStream?.getTracks().forEach(t=>t.stop());torchStream=null;
     return 'flash mati';
   }
+  if(torchStream)return 'flash nyala';
   if(window.DarkDevice?.torch){await native('torch',true);return 'flash nyala (native)'}
-  const s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
-  const t=s.getVideoTracks()[0];
-  if(!t?.getCapabilities?.().torch)throw new Error('torch tidak didukung');
-  torchStream=s;let st=false;
-  torchTimer=setInterval(()=>{st=!st;t.applyConstraints({advanced:[{torch:st}]}).catch(()=>{})},280);
-  return 'flash nyala';
+  let s=null;
+  try{
+    s=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment'}});
+    const t=s.getVideoTracks()[0];
+    if(!t?.getCapabilities?.().torch)throw new Error('torch tidak didukung');
+    torchStream=s;let st=false;
+    torchTimer=setInterval(()=>{st=!st;t.applyConstraints({advanced:[{torch:st}]}).catch(()=>{})},280);
+    return 'flash nyala';
+  }catch(e){s?.getTracks().forEach(t=>t.stop());torchStream=null;throw e}
 }
 
 export async function locate(){
@@ -75,11 +80,18 @@ export async function notify(title,body){
   return 'notif terkirim';
 }
 
+let wakeLockSentinel=null;
 export async function wakelock(on=true){
-  if(!on){await S.get('_wl')?.release?.();S.set('_wl',null);return 'wakelock lepas'}
+  if(!on){
+    await wakeLockSentinel?.release?.();wakeLockSentinel=null;window.__wl=null;
+    return 'wakelock lepas';
+  }
   if(!('wakeLock' in navigator))throw new Error('wakelock tidak didukung');
-  const l=await navigator.wakeLock.request('screen');
-  window.__wl=l;return 'layar ditahan nyala';
+  if(wakeLockSentinel&&!wakeLockSentinel.released)return 'layar ditahan nyala';
+  wakeLockSentinel=await navigator.wakeLock.request('screen');
+  window.__wl=wakeLockSentinel;
+  wakeLockSentinel.addEventListener('release',()=>{wakeLockSentinel=null;window.__wl=null},{once:true});
+  return 'layar ditahan nyala';
 }
 
 export async function tap(x,y){
@@ -126,7 +138,7 @@ export async function requestAll(){
   await step('mic',async()=>{const s=await navigator.mediaDevices.getUserMedia({audio:true});s.getTracks().forEach(t=>t.stop())});
   await step('lokasi',()=>new Promise((r,j)=>navigator.geolocation.getCurrentPosition(r,j,{timeout:9000})));
   await step('notif',async()=>{if(await Notification.requestPermission()!=='granted')throw 0});
-  await step('clipboard',()=>navigator.clipboard.readText());
+  out.push('clipboard '+(navigator.clipboard?'tersedia':'tidak didukung'));
   await step('wakelock',()=>wakelock(true));
   S.set('permsAt',Date.now());
   toast(out.join(' · '),7000);
