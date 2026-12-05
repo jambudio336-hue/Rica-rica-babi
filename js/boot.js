@@ -154,6 +154,7 @@ function nav(){
   };
   $('#btnModel').onclick=()=>chat.modelSheet?.();
   $('#btnAvatar').onclick=()=>document.querySelector('.nav [data-sc="scProfile"]')?.click();
+  $('#btnAvatar').onclick=()=>go('scProfile');
 }
 
 export function go(id,btn){
