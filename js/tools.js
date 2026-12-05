@@ -154,7 +154,7 @@ function pdfSheet(){
         d.setFont('helvetica','normal');d.setFontSize(11);
         const lines=d.splitTextToSize($('#pB').value||'',515);
         let y=80;lines.forEach(l=>{if(y>790){d.addPage();y=50}d.text(l,40,y);y+=15});
-        d.save(((($('#pJ').value||'dokumen').replace(/\\W+/g,'-'))+'.pdf');
+        d.save((($('#pJ').value||'dokumen').replace(/\W+/g,'-'))+'.pdf');
       }catch(e){toast('gagal: '+e.message)}
     }};
 }
@@ -188,7 +188,7 @@ async function devSheet(){
     'IP: '+ip,'baterai: '+batt,
     'bahasa: '+nav.language,
     'online: '+nav.onLine
-  ].join('\\n'))}</pre><button class="btn" id="dCopy">SALIN</button>`,
+  ].join('\n'))}</pre><button class="btn" id="dCopy">SALIN</button>`,
   ()=>$('#dCopy').onclick=()=>{navigator.clipboard?.writeText($('#sheetB pre').textContent);toast('disalin')});
 }
 
@@ -199,11 +199,11 @@ function shellSheet(){
     <div class="btnrow"><input id="shIn" placeholder="perintah…" style="flex:1"><button class="btn" id="shGo">↵</button></div>`,
     ()=>{
       const out=$('#shOut');
-      const w=t=>{out.textContent+='\\n'+t+'\\nroot@darkk1pl4y:~# ';out.scrollTop=out.scrollHeight};
+      const w=t=>{out.textContent+='\n'+t+'\nroot@darkk1pl4y:~# ';out.scrollTop=out.scrollHeight};
       const go=async()=>{
         const cmd=$('#shIn').value.trim();$('#shIn').value='';if(!cmd)return;
         out.textContent+=cmd;
-        const [c,...a]=cmd.split(/\\s+/);
+        const [c,...a]=cmd.split(/\s+/);
         try{
           if(c==='help')w('help device ip batt loc torch vib open perm clear');
           else if(c==='device')w(navigator.userAgent);
@@ -267,7 +267,7 @@ async function news(){
   }catch{}
   try{
     const txt=await (await fetch('https://r.jina.ai/https://www.forexfactory.com/calendar')).text();
-    const hits=[...txt.matchAll(/^([A-Z][a-z]{2} \\d{1,2})\\s+(\\d{1,2}:\\d{2})\\s+([A-Z]{3})\\s+(.{0,90})$/gm)].slice(0,8);
+    const hits=[...txt.matchAll(/^([A-Z][a-z]{2} \d{1,2})\s+(\d{1,2}:\d{2})\s+([A-Z]{3})\s+(.{0,90})$/gm)].slice(0,8);
     hits.forEach(h=>rows.push(`<div class="row"><span class="n">${h[1]} ${h[2]} ${h[3]}</span><small>${esc(h[4])}</small></div>`));
   }catch{}
   el.innerHTML=rows.length?rows.join(''):'<div class="hint">sumber tidak bisa diakses sekarang</div>';
