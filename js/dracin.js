@@ -1,58 +1,40 @@
-import {$,esc,cfg,toast} from './store.js';
+import {$,esc,toast} from './store.js';
 
-const PX='https://api.allorigins.win/raw?url=';
-const j=async u=>{const r=await fetch(PX+encodeURIComponent(u));if(!r.ok)throw new Error(r.status);return r.json()};
-const img=u=>PX+encodeURIComponent(u);
-
-let cur=null;
-
-export async function browse(q=''){
-  const b=cfg().drBase;
-  const g=$('#drGrid');g.innerHTML='<div class="hint" style="padding:10px">memuat…</div>';
-  try{
-    const d=await j(`${b}/api/DramaList/Search?q=${encodeURIComponent(q)}&type=0`);
-    const list=(d||[]).slice(0,40);
-    if(!list.length)throw new Error('kosong');
-    g.innerHTML=list.map(x=>`<div class="card" data-id="${x.id}"><img loading="lazy" src="${img(x.thumbnail)}"><b>${esc(x.title)}</b></div>`).join('');
-    g.querySelectorAll('.card').forEach(c=>c.onclick=()=>detail(c.dataset.id));
-  }catch(e){
-    g.innerHTML=`<div class="hint" style="padding:10px">sumber nggak jawab (${esc(e.message)}). Coba tombol cari lagi, atau ganti sumber di Set.</div>`;
-  }
-}
-
-async function detail(id){
-  const b=cfg().drBase;
-  try{
-    const d=await j(`${b}/api/DramaList/Drama/${id}?isq=false`);
-    cur=d;
-    $('#drTitle').textContent=d.title||'';
-    $('#drPlayer').hidden=false;
-    $('#drEps').innerHTML=(d.episodes||[]).map(e=>
-      `<button data-e="${e.id}">Ep ${e.number}</button>`).join('');
-    $('#drEps').querySelectorAll('[data-e]').forEach(x=>x.onclick=()=>play(x.dataset.e,x));
-    const first=$('#drEps button');if(first)first.click();
-  }catch(e){toast('gagal buka: '+e.message)}
-}
-
-async function play(eid,btn){
-  $('#drEps').querySelectorAll('button').forEach(x=>x.classList.toggle('on',x===btn));
-  const v=$('#drVideo');
-  try{
-    const r=await fetch(PX+encodeURIComponent(`${cfg().drBase}/api/DramaList/Episode/${eid}.png?err=false&ts=${Date.now()}`));
-    const j2=await r.json();
-    const url=j2.Video||j2.video;
-    if(!url)throw new Error('tanpa stream');
-    if(url.includes('.m3u8')){
-      const {default:Hls}=await import('https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js');
-      if(Hls.isSupported()){const h=new Hls();h.loadSource(url);h.attachMedia(v)}else v.src=url;
-    }else v.src=url;
-    v.play().catch(()=>{});
-  }catch(e){toast('stream gagal: '+e.message)}
-}
+const SRC={
+  dramabox:{label:'DRAMABOX',home:'https://www.dramabox.com/in',proxy:'https://r.jina.ai/https://www.dramabox.com/in'},
+  bstation:{label:'ANIME BSTATION',home:'https://www.bilibili.tv/id/anime',proxy:'https://r.jina.ai/https://www.bilibili.tv/id/anime'}
+};
+let cur='dramabox';
 
 export function init(){
-  $('#drGo').onclick=()=>browse($('#drq').value.trim());
-  $('#drq').onkeydown=e=>{if(e.key==='Enter')browse($('#drq').value.trim())};
-  $('#drBack').onclick=()=>{$('#drPlayer').hidden=true;$('#drVideo').pause();$('#drVideo').src=''};
   browse();
+  $('#drGo').onclick=()=>browse($('#drq').value.trim());
+  $('#drBack').onclick=()=>{$('#drPlayer').hidden=true;$('#drGrid').hidden=false};
+  $('#drOpen').onclick=()=>window.open(SRC[cur].home,'_blank');
+}
+
+export function source(k){cur=k;browse()}
+
+export async function browse(q=''){
+  $('#drPlayer').hidden=true;$('#drGrid').hidden=false;
+  const g=$('#drGrid');
+  g.innerHTML='<div class="hint">memuat katalog…</div>';
+  try{
+    const url=q?`https://r.jina.ai/https://www.google.com/search?q=${encodeURIComponent(q+' site:'+new URL(SRC[cur].home).hostname)}`:SRC[cur].proxy;
+    const txt=await (await fetch(url)).text();
+    const items=[...txt.matchAll(/!\\[([^\\]]*)\\]\\((https?:\\/\\/[^)\\s]+\\.(?:jpg|jpeg|png|webp)[^)\\s]*)\\)/g)]
+      .map(m=>({t:m[1]||'judul',img:m[2]}))
+      .filter((v,i,a)=>a.findIndex(x=>x.img===v.img)===i).slice(0,40);
+    if(!items.length){g.innerHTML='<div class="hint">katalog tidak terbaca — pakai tombol BUKA WEB di bawah</div>';return}
+    g.innerHTML=items.map((it,i)=>`<button class="card" data-i="${i}"><img src="${esc(it.img)}" loading="lazy" alt=""><span>${esc(it.t.slice(0,60))}</span></button>`).join('');
+    g.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>play(items[+b.dataset.i]));
+  }catch(e){g.innerHTML='<div class="hint">gagal: '+esc(e.message)+'</div>'}
+}
+
+function play(it){
+  $('#drGrid').hidden=true;
+  $('#drPlayer').hidden=false;
+  $('#drTitle').textContent=it.t;
+  $('#drFrame').src=SRC[cur].home;
+  toast('kalau player kosong, pakai BUKA WEB');
 }
