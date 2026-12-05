@@ -146,26 +146,20 @@ window.__DK_BOOT_READY__=true;
 try{nav()}catch(e){console.error('[DK] nav init:',e);toast('Navigasi gagal: '+e.message,7000)}
 
 (async()=>{
-  const specs=[['./ai.js','ai'],['./chat.js','chat'],['./canvas.js','canvas'],['./agent.js','agent'],['./tools.js','tools'],['./dracin.js','dracin'],['./offline.js','off'],['./spy.js','spy'],['./darkbridge.js','bridge']];
-  const failures=[];
-  const assign={chat:m=>chat=m,canvas:m=>canvas=m,agent:m=>agent=m,tools:m=>tools=m,dracin:m=>dracin=m,off:m=>off=m,spy:m=>spy=m,bridge:m=>bridge=m};
-  await Promise.all(specs.map(async([path,name])=>{
-    try{
-      const mod=await import(path);
-      assign[name]?.(mod);
-      if(name==='bridge')mod.init?.();
-      if(['tools','chat','canvas','agent','dracin'].includes(name)){
-        try{mod.init?.()}
-        catch(e){console.error('[DK] init '+name+':',e);toast('Init gagal '+name+': '+(e?.message||e),8000)}
-      }
-    }catch(e){
-      failures.push(name+': '+(e?.message||String(e)));
-      console.error('[DK] import '+name+':',e);
-    }
-  }));
-  try{(await import('./commands.js')).init()}catch(e){failures.push('commands: '+e.message)}
-  try{(await import('./news.js')).init()}catch(e){failures.push('news: '+e.message)}
+  const specs=[['./ai.js','ai'],['./chat.js','chat'],['./canvas.js','canvas'],['./agent.js','agent'],['./tools.js','tools'],['./dracin.js','dracin'],['./offline.js','off'],['./spy.js','spy'],['./darkbridge.js','bridge'],['./commands.js','cmd']];
+  const res=await Promise.allSettled(specs.map(([p])=>import(p)));
+  const t={chat,canvas,agent,tools,dracin,off,spy,bridge};
+  const bad=[];
+  res.forEach((r,i)=>{
+    if(r.status==='fulfilled')t[specs[i][1]]=r.value;
+    else bad.push(specs[i][0].slice(2));
+  });
+  ({chat,canvas,agent,tools,dracin,off,spy,bridge}=t);
+  try{bridge.init?.()}catch{}
+  [tools,chat,canvas,agent,dracin].forEach((m,i)=>{try{m.init?.()}catch(e){console.error('[DK] init modul '+['tools','chat','canvas','agent','dracin'][i]+':',e);toast('Init gagal '+['tools','chat','canvas','agent','dracin'][i]+': '+(e?.message||e),7000)}});
+  try{(await import('./commands.js')).init()}catch{}
+  try{(await import('./news.js')).init()}catch{}
   const engine=$('#setEngine');if(engine)engine.textContent=cfg().engine;
   window.__cv=canvas.open||(()=>toast('canvas belum siap'));
-  if(failures.length)toast('Modul bermasalah: '+failures.join(' | '),10000);
+  if(bad.length)toast('Modul gagal: '+bad.map((name)=>{const i=specs.findIndex(x=>x[0]==='./'+name);const err=i>=0?res[i].reason:null;return name+(err?' ('+(err.message||String(err))+')':'')}).join(', '),9000);
 })();
