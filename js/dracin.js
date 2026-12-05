@@ -22,7 +22,7 @@ export async function browse(q=''){
   try{
     const url=q?`https://r.jina.ai/https://www.google.com/search?q=${encodeURIComponent(q+' site:'+new URL(SRC[cur].home).hostname)}`:SRC[cur].proxy;
     const txt=await (await fetch(url)).text();
-    const items=[...txt.matchAll(/!\\[([^\\]]*)\\]\\((https?:\\/\\/[^)\\s]+\\.(?:jpg|jpeg|png|webp)[^)\\s]*)\\)/g)]
+    const items=[...txt.matchAll(/!\[([^\]]*)\]\((https?:\/\/[^)\s]+\.(?:jpg|jpeg|png|webp)[^)\s]*)\)/g)]
       .map(m=>({t:m[1]||'judul',img:m[2]}))
       .filter((v,i,a)=>a.findIndex(x=>x.img===v.img)===i).slice(0,40);
     if(!items.length){g.innerHTML='<div class="hint">katalog tidak terbaca — pakai tombol BUKA WEB di bawah</div>';return}
