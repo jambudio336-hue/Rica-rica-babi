@@ -28,7 +28,6 @@ export function init(){
     screenStop:()=>call('screenStop'),
     apps:()=>call('apps')
   };
-  P().addListener?.('screenFrame',d=>{
-    window.dispatchEvent(new CustomEvent('dk:frame',{detail:d}));
-  });
+  try{P().addListener('screenFrame',d=>window.dispatchEvent(new CustomEvent('dk:frame',{detail:d})))}
+  catch{}
 }
