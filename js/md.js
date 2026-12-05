@@ -6,7 +6,7 @@ export function render(src){
   s=s.replace(/```(\w+)?[ \t]*([^\n]*)\n([\s\S]*?)```/g,(_,lang,meta,code)=>{
     const path=(meta||'').trim();
     const i=blocks.push({lang:lang||'txt',path,code:code.replace(/\n$/,'')})-1;
-    return `\u0000B\${i}\u0000`;
+    return `\u0000B${i}\u0000`;
   });
   s=esc(s);
   s=s.replace(/`([^`\n]+)`/g,'<code class="ic">$1</code>');
@@ -25,9 +25,9 @@ export function render(src){
   s='<p>'+s+'</p>';
   s=s.replace(/\u0000B(\d+)\u0000/g,(_,i)=>{
     const b=blocks[+i];
-    const head=`<div class="cbh"><span>\${esc(b.path||b.lang)}</span><span class="cba">`
-      +`<button data-cp="\${+i}">copy</button>\${b.lang==='html'||b.lang==='js'||b.lang==='css'?`<button data-cv="\${+i}">canvas</button>`:''}</span></div>`;
-    return `<div class="cb" data-code="\${+i}">\${head}<pre><code>\${esc(b.code)}</code></pre></div>`;
+    const head=`<div class="cbh"><span>${esc(b.path||b.lang)}</span><span class="cba">`
+      +`<button data-cp="${+i}">copy</button>${b.lang==='html'||b.lang==='js'||b.lang==='css'?`<button data-cv="${+i}">canvas</button>`:''}</span></div>`;
+    return `<div class="cb" data-code="${+i}">${head}<pre><code>${esc(b.code)}</code></pre></div>`;
   });
   return s;
 }
@@ -36,7 +36,7 @@ export function files(src){
   const out=[];let i=0;
   const re=/```(\w+)?[ \t]*([^\n]*)\n([\s\S]*?)```/g;let m;
   while((m=re.exec(String(src||'')))){
-    const lang=m[1]||'txt',path=(m[2]||'').trim()||`file\${i}.\${lang==='js'?'js':lang}`;
+    const lang=m[1]||'txt',path=(m[2]||'').trim()||`file${i}.${lang==='js'?'js':lang}`;
     out.push({name:path,lang,code:m[3].replace(/\n$/,'')});i++;
   }
   return out;
