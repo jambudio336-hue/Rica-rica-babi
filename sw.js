@@ -1,4 +1,4 @@
-const V='dk-v18';
+const V='dk-v19';
 const CORE=['./','./index.html','./manifest.json','./samsu.png','./Mazkiplay.png','./css/style.css'];
 const OPT=[
 './file_000000002e7c821189d913e26bfa985c.png',
