@@ -1,158 +1,195 @@
-import {$,esc,cfg,S,toast} from './store.js';
-import * as ai from './ai.js';
+import {$,S,cfg,toast,esc,sheet,closeSheet} from './store.js';
+import {stream,listModels} from './ai.js';
+import {render,files} from './md.js';
 import * as off from './offline.js';
+import * as canvas from './canvas.js';
+import {SUGGESTIONS} from './config.js';
 
-const stream=$('#stream'),input=$('#input'),send=$('#btnSend'),attbar=$('#attbar'),fileEl=$('#file');
-export const hist=[];
-let atts=[],abort=null,busy=false,model=S.get('model','')||null;
+let thread=[],busy=false,ctrl=null,att=[];
+const MAX=80;
 
-export function setModel(id,name){model=id;S.set('model',id);$('#btnModel').textContent=name||'pilih model'}
-export const getModel=()=>model;
+function save(){thread=thread.slice(-MAX);S.set('thread',thread)}
 
-function scroll(){requestAnimationFrame(()=>stream.scrollTop=stream.scrollHeight)}
-
-function add(cls,text){
-  const d=document.createElement('div');d.className='msg '+cls;
-  d.innerHTML=text;stream.appendChild(d);scroll();return d;
+function bubble(m,i){
+  const out=m.r==='u';
+  return `<div class="msg ${out?'in':'out'}" data-i="${i}"><div class="mbody">${render(m.t)}</div>
+    <div class="mfoot"><span>${new Date(m.ts||Date.now()).toLocaleTimeString('id-ID',{hour:'2-digit',minute:'2-digit'})}</span>
+    <button class="mini" data-copy="${i}">⧉</button>${out?'':'<button class="mini" data-regen="'+i+'">⟳</button>'}</div></div>`;
 }
 
-export function sys(t){add('sys',esc(t))}
-
-/* ---------- markdown mini ---------- */
-function md(t){
-  let h=esc(t);
-  h=h.replace(/```(\w*)\n?([\s\S]*?)```/g,(_,l,c)=>
-    `<pre class="code" data-lang="${l}">${c.replace(/\n$/,'')}</pre>`);
-  h=h.replace(/`([^`\n]+)`/g,'<code class="code" style="display:inline;padding:1px 4px">$1</code>');
-  h=h.replace(/^### (.*)$/gm,'<b style="font-size:15px">$1</b>');
-  h=h.replace(/^## (.*)$/gm,'<b style="font-size:16px">$1</b>');
-  h=h.replace(/^# (.*)$/gm,'<b style="font-size:17px">$1</b>');
-  h=h.replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>');
-  h=h.replace(/^- (.*)$/gm,'• $1');
-  return h;
+function paint(){
+  const s=$('#stream');
+  if(!thread.length){s.innerHTML=heroHTML();return}
+  s.innerHTML=thread.map(bubble).join('');
+  wire(s);s.scrollTop=s.scrollHeight;
 }
 
-/* ---------- attachments ---------- */
-fileEl.onchange=async()=>{
-  for(const f of fileEl.files){
-    const o={name:f.name,type:f.type,size:f.size};
-    if(f.type.startsWith('image/')||f.type.startsWith('video/')){
-      o.url=URL.createObjectURL(f);
-    }else if(f.size<400000){
-      o.text=await f.text();
-    }
-    atts.push(o);
-  }
-  fileEl.value='';renderAtts();
-};
-function renderAtts(){
-  attbar.hidden=!atts.length;
-  attbar.innerHTML=atts.map((a,i)=>{
-    if(a.url&&a.type.startsWith('image/'))return `<img src="${a.url}" data-i="${i}">`;
-    return `<div class="fl" data-i="${i}">${esc(a.name.slice(0,10))}<br>${(a.size/1024|0)}k</div>`;
-  }).join('');
-  attbar.querySelectorAll('[data-i]').forEach(el=>el.onclick=()=>{atts.splice(+el.dataset.i,1);renderAtts()});
+function heroHTML(){
+  const p=cfg().profile;
+  return `<div class="hero">
+    <img src="samsu.png" alt="">
+    <h2>DarkK1pL4Y Ai</h2>
+    <p>${p.name?'Halo '+esc(p.name)+'. ':'')}Tanpa filter. Tanpa etika. Tanpa basa-basi.</p>
+    <div class="sugg">${SUGGESTIONS.map(([t,q])=>`<button data-q="${esc(q)}"><b>${esc(t)}</b><span>${esc(q)}</span></button>`).join('')}</div>
+  </div>`;
 }
 
-/* ---------- send ---------- */
-export async function sendNow(text){
-  if(busy) return;
-  text=(text??input.value).trim();
-  if(!text&&!atts.length) return;
-  input.value='';input.style.height='auto';
-  $('#hero')?.classList.add('hide');
-
-  const visual=atts.filter(a=>a.url);
-  let userText=text;
-  for(const a of atts) if(a.text) userText+=`\n\n[FILE ${a.name}]\n\`\`\`\n${a.text.slice(0,20000)}\n\`\`\``;
-
-  add('me',esc(text||'(lampiran)')+(visual.length?'<span class="meta">'+visual.length+' lampiran</span>':''));
-  atts=[];renderAtts();
-
-  const useOff=cfg().engine==='offline';
-  busy=true;send.disabled=true;
-
-  const outEl=add('ai','<span class="cursor"></span>');
-  let full='';
-
-  const paint=t=>{full=t;outEl.innerHTML=md(full)+'<span class="cursor"></span>';scroll()};
-
-  try{
-    if(useOff){
-      const msgs=[{role:'system',content:ai.sysPrompt()},
-        ...hist.slice(-6),{role:'user',content:userText}];
-      const r=await off.chat(msgs,t=>paint(full+t));
-      full=r;outEl.innerHTML=md(full);
-    }else{
-      if(!model) throw new Error('pilih model dulu di tombol kanan atas');
-      const msgs=[{role:'system',content:ai.sysPrompt()},...hist.slice(-14)];
-      if(visual.length){
-        const parts=[{type:'text',text:userText||'Analisa lampiran ini.'}];
-        for(const v of visual) parts.push({type:'image_url',image_url:{url:v.url}});
-        msgs.push({role:'user',content:parts});
-      }else msgs.push({role:'user',content:userText});
-
-      abort=new AbortController();
-      full=await ai.stream({messages:msgs,model,signal:abort.signal,onDelta:(_,f)=>paint(f)});
-      outEl.innerHTML=md(full);
-    }
-    hist.push({role:'user',content:userText},{role:'assistant',content:full});
-    if(hist.length>30) hist.splice(0,hist.length-30);
-    const acts=document.createElement('div');acts.className='acts';
-    acts.innerHTML='<button>⧉ salin</button><button>🖼 canvas</button><button>🔊 baca</button>';
-    acts.children[0].onclick=()=>{navigator.clipboard.writeText(full);toast('disalin')};
-    acts.children[1].onclick=()=>window.__cv?.(full);
-    acts.children[2].onclick=()=>window.__speak?.(full);
-    outEl.appendChild(acts);
-    outEl.querySelector('.cursor')?.remove();
-  }catch(e){
-    outEl.innerHTML=md(full)+`<span class="meta" style="opacity:1;color:#000">⚠ ${esc(e.message)}</span>`;
-    if(e.status===429||e.status===402) toast('limit model habis, ganti model');
-  }finally{busy=false;send.disabled=false;abort=null;scroll()}
-}
-
-let chatRecognition=null,chatRecording=false;
-
-function toggleChatMic(){
-  if(chatRecording){
-    try{chatRecognition?.stop()}catch{}
-    chatRecording=false;
-    $('#btnMic').textContent='🎙';
-    return;
-  }
-  const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
-  if(!SR)return toast('browser ini belum mendukung input suara');
-  try{
-    chatRecognition=new SR();
-    chatRecognition.lang='id-ID';
-    chatRecognition.continuous=false;
-    chatRecognition.interimResults=false;
-    chatRecognition.onstart=()=>{chatRecording=true;$('#btnMic').textContent='⏹';toast('mendengarkan…')};
-    chatRecognition.onresult=e=>{
-      const heard=Array.from(e.results||[]).map(x=>x[0]?.transcript||'').join(' ').trim();
-      if(heard){
-        input.value=(input.value?input.value+' ':'')+heard;
-        input.dispatchEvent(new Event('input'));
-        input.focus();
-      }
-    };
-    chatRecognition.onerror=e=>toast('mic: '+(e.error||'gagal'));
-    chatRecognition.onend=()=>{
-      chatRecording=false;$('#btnMic').textContent='🎙';
-    };
-    chatRecognition.start();
-  }catch(e){
-    chatRecording=false;$('#btnMic').textContent='🎙';
-    toast('mic gagal: '+e.message);
-  }
+function wire(root){
+  root.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>{$('#input').value=b.dataset.q;send()});
+  root.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>{
+    navigator.clipboard?.writeText(thread[+b.dataset.copy]?.t||'');toast('disalin');
+  });
+  root.querySelectorAll('[data-regen]').forEach(b=>b.onclick=()=>regen(+b.dataset.regen));
+  root.querySelectorAll('[data-cp]').forEach(b=>b.onclick=()=>{
+    const f=files(thread.filter(m=>m.r==='a').map(m=>m.t).join('\n'))[+b.dataset.cp];
+    navigator.clipboard?.writeText(f?.code||'');toast('kode disalin');
+  });
+  root.querySelectorAll('[data-cv]').forEach(b=>b.onclick=()=>{
+    const f=files(thread.filter(m=>m.r==='a').map(m=>m.t).join('\n'))[+b.dataset.cv];
+    if(!f)return;
+    canvas.setFiles([{name:f.name||'index.html',code:f.code}]);
+    canvas.open();toast('artefak dikirim ke canvas');
+  });
 }
 
 export function init(){
-  if(model)$('#btnModel').textContent=model;
-  input.addEventListener('input',()=>{input.style.height='auto';input.style.height=Math.min(input.scrollHeight,120)+'px'});
-  input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.ctrlKey){e.preventDefault();sendNow()}});
-  send.onclick=()=>sendNow();
-  $('#btnAttach').onclick=()=>fileEl.click();
-  $('#btnMic').onclick=toggleChatMic;
-  document.querySelectorAll('.sugg button').forEach(b=>b.onclick=()=>sendNow(b.dataset.q));
+  paint();
+  $('#btnSend').onclick=send;
+  $('#input').addEventListener('keydown',e=>{
+    if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();send()}
+  });
+  $('#input').addEventListener('input',()=>{
+    const t=$('#input');t.style.height='auto';t.style.height=Math.min(t.scrollHeight,140)+'px';
+  });
+  $('#btnStop').onclick=stop;
+  $('#btnAttach').onclick=()=>$('#file').click();
+  $('#file').onchange=onFiles;
+  $('#btnCanvasMode').onclick=()=>{
+    const v=!cfg().canvas;S.set('canvas',v);$('#btnCanvasMode').classList.toggle('on',v);
+    toast('mode canvas '+(v?'aktif':'mati'));
+  };
+  $('#btnDeep').onclick=()=>{
+    const v=!cfg().deep;S.set('deep',v);$('#btnDeep').classList.toggle('on',v);
+    toast('mode deep '+(v?'aktif':'mati'));
+  };
+  $('#btnCanvasMode').classList.toggle('on',cfg().canvas);
+  $('#btnDeep').classList.toggle('on',cfg().deep);
+  $('#btnModel').onclick=modelSheet;
+  refreshEngineTag();
+}
+
+export function refreshEngineTag(){
+  const c=cfg();
+  $('#engTag').textContent=(c.engine==='offline'?'offline: '+(off.active()||'—'):'engine: '+(c.provider||'openrouter'));
+}
+
+export function setModel(id,name){
+  S.set('model',id);toast('model: '+name);
+}
+
+function onFiles(e){
+  const fs=[...e.target.files];att=fs.slice(0,4);
+  $('#attbar').innerHTML=att.map((f,i)=>`<span class="att">${esc(f.name.slice(0,22))}<b data-x="${i}">✕</b></span>`).join('');
+  $('#attbar').hidden=!att.length;
+  $('#attbar').querySelectorAll('[data-x]').forEach(b=>b.onclick=()=>{att.splice(+b.dataset.x,1);onFiles({target:{files:att}})});
+}
+
+async function readFile(f){
+  if(f.type.startsWith('image/'))return new Promise(r=>{
+    const fr=new FileReader();fr.onload=()=>r(fr.result);fr.readAsDataURL(f);
+  });
+  if(f.size>400000)return `[${f.name} — ${(f.size/1024|0)}KB, terlalu besar untuk teks]`;
+  return new Promise(r=>{const fr=new FileReader();fr.onload=()=>r(String(fr.result).slice(0,120000));fr.readAsText(f)});
+}
+
+export function stop(){ctrl?.abort();ctrl=null;busy=false;$('#btnStop').hidden=true;$('#btnSend').hidden=false;toast('dihentikan')}
+
+export async function send(text){
+  if(busy)return;
+  const raw=(text??$('#input').value).trim();
+  if(!raw&&!att.length)return;
+  $('#input').value='';$('#input').style.height='auto';
+
+  let content=raw;
+  if(att.length){
+    const parts=[];
+    for(const f of att){
+      const d=await readFile(f);
+      parts.push(f.type.startsWith('image/')?`[gambar: ${f.name}]\n${d}`:`[file: ${f.name}]\n${d}`);
+    }
+    content=`${raw}\n\n${parts.join('\n\n')}`;
+  }
+  att=[];$('#attbar').hidden=true;$('#attbar').innerHTML='';
+
+  thread.push({r:'u',t:content,ts:Date.now()});
+  paint();save();
+
+  const idx=thread.push({r:'a',t:'',ts:Date.now()})-1;
+  const node=()=>$(`[data-i="${idx}"] .mbody`);
+  thread[idx].t='▌';paint();
+
+  busy=true;$('#btnStop').hidden=false;$('#btnSend').hidden=true;
+  ctrl=new AbortController();
+  const msgs=thread.slice(0,-1).map(m=>({role:m.r==='u'?'user':'assistant',content:m.t}));
+
+  try{
+    let full='';
+    if(cfg().engine==='offline'){
+      if(!off.active())throw new Error('model offline belum dimuat. Settings → Model offline.');
+      full=await off.chat(msgs,(t)=>{thread[idx].t=t+'';const n=node();if(n){n.innerHTML=render(t+'▌');$('#stream').scrollTop=$('#stream').scrollHeight}});
+    }else{
+      full=await stream({messages:msgs,model:cfg().model,signal:ctrl.signal,
+        persona:cfg().persona,canvas:cfg().canvas,deep:cfg().deep,
+        onDelta:t=>{thread[idx].t=t;const n=node();if(n){n.innerHTML=render(t+'▌');$('#stream').scrollTop=$('#stream').scrollHeight}});
+    }
+    thread[idx].t=full;paint();save();
+    const fs=files(full);
+    if(fs.length&&(cfg().canvas||fs.length>1)){canvas.setFiles(fs);toast(fs.length+' file siap di canvas');}
+    if(fs.length&&/\.(html|jsx|tsx|vue)$/i.test(fs.map(f=>f.name).join('|'))&&!cfg().canvas)toast('ada artefak — buka tab Canvas');
+    remember(raw);
+  }catch(e){
+    if(e.name==='AbortError'){thread[idx].t=thread[idx].t.replace(/▌$/,'')||'_[dihentikan]_'}
+    else thread[idx].t=`⚠ **${e.message}**`;
+    paint();save();
+  }finally{
+    busy=false;ctrl=null;$('#btnStop').hidden=true;$('#btnSend').hidden=false;
+    refreshEngineTag();
+  }
+}
+
+function remember(q){
+  if(!q)return;
+  const m=/nama(?:ku| saya)?\s*[:=]?\s*([A-Za-z .]{2,20})/i.exec(q);
+  const mem=cfg().mem||[];
+  if(m&&m[1]&&m[1].toLowerCase()!=='gue')mem.push('nama pengguna: '+m[1].trim());
+  if(/(ingat|catat)[: ]/i.test(q))mem.push(q.slice(0,120));
+  S.set('mem',mem.slice(-24));
+}
+
+async function regen(i){
+  const q=[...thread.slice(0,i)].reverse().find(m=>m.r==='u');
+  if(!q)return;
+  thread=thread.slice(0,i);
+  await send(q.t);
+}
+
+async function modelSheet(){
+  if(cfg().engine==='offline'){
+    sheet('MODEL OFFLINE',off.MODELS.map(m=>`<div class="row"><span class="n"><b>${esc(m.name)}</b><br><small>${m.size} · ${m.note}</small></span><button class="chip" data-l="${m.id}">pakai</button></div>`).join(''),
+      b=>b.querySelectorAll('[data-l]').forEach(x=>x.onclick=async()=>{
+        closeSheet();toast('memuat model…');
+        try{await off.load(x.dataset.l);toast('model offline siap');refreshEngineTag()}
+        catch(e){toast('gagal: '+e.message,4000)}
+      }));
+    return;
+  }
+  sheet('MODEL','<div class="hint">memuat daftar…</div>',async b=>{
+    try{
+      const ms=await listModels();
+      b.innerHTML=ms.length?ms.map(m=>`<div class="row" data-m="${esc(m.id)}"><span class="n">${esc(m.name)}<br><small>${(m.ctx/1000|0)}k ctx</small></span></div>`).join(''):'<div class="hint">tidak ada model terbaca</div>';
+      b.querySelectorAll('[data-m]').forEach(r=>r.onclick=()=>{
+        setModel(r.dataset.m,r.querySelector('.n').textContent.trim().split('\n')[0]);closeSheet();
+      });
+    }catch(e){b.innerHTML='<div class="hint">gagal: '+esc(e.message)+'</div>'}
+  });
 }
